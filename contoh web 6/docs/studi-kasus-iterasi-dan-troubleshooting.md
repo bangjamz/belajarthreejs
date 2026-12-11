@@ -1,10 +1,8 @@
 # Studi Kasus Iterasi dan Troubleshooting: Warung Jus BangJamz (Three.js + Google Flow)
 
-Dokumen ini disusun sebagai bahan belajar berbasis kasus (*case-based learning*) untuk mahasiswa Informatika Universitas Insan Mahardika (UIM) Cirebon. Mahasiswa dapat mempelajari seluruh alur produksi nyata, termasuk **kesalahan yang sempat terjadi**, **hasil generate yang gagal**, analisis akar masalah, hingga **solusi teknis yang berhasil**.
+Dokumen ini disusun sebagai bahan belajar berbasis kasus (*case-based learning*) untuk mahasiswa, peserta workshop, maupun pembelajar umum. Pembaca dapat mempelajari seluruh alur produksi nyata, termasuk **kesalahan yang sempat terjadi**, **hasil generate yang gagal**, analisis akar masalah, hingga **solusi teknis yang berhasil**.
 
-Seluruh file arsip mentah dan contoh gagal berukuran besar disimpan di Google Drive agar repository GitHub tetap ringan untuk di-clone:
-- **Folder Arsip Lengkap Proyek:** [Google Drive belajar threejs](https://drive.google.com/drive/folders/1DXkNJ2a97w_uSypjZOxbDMjUhyco2IoN)
-- **Folder Arsip Warung Jus BangJamz (`contoh web 6`):** [Folder contoh web 6 di Drive](https://drive.google.com/drive/folders/1rWBfd2XRbIc816O5BRQn7pY3Nr0NAxc8)
+Setiap file contoh gagal maupun file mentah berukuran besar ditautkan langsung per file atau per folder materi di bawah ini agar repository GitHub tetap ringan untuk di-clone.
 
 ## 1. Fase Awal: Parallax 2.5D Murni vs Kebutuhan Fisika Cairan
 

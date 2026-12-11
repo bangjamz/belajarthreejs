@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Belajar Three.js | Showcase Interaktif dan Bahan Ajar Mahasiswa</title>
-  <meta name="description" content="Galeri showcase interaktif dan bahan belajar Three.js, WebGL shader, serta scroll storytelling oleh Dr. Indra Surya Permana, Prodi S1 Informatika UIM Cirebon." />
+  <title>Belajar Three.js | Showcase dan Bahan Belajar Web 3D</title>
+  <meta name="description" content="Kumpulan showcase interaktif dan bahan belajar Three.js, WebGL, dan scroll animation oleh Dr. Indra Surya Permana untuk mahasiswa, peserta workshop, dan umum." />
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
@@ -64,7 +64,7 @@
       color: var(--ink-primary);
     }
 
-    /* Single-Line Borderless Top Header (gains clean separation on scroll) */
+    /* Single-Line Borderless Top Header */
     .site-header {
       position: fixed;
       top: 0;
@@ -87,12 +87,12 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      gap: 1.5rem;
+      gap: 1.25rem;
     }
 
     .brand {
       font-family: var(--font-display);
-      font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+      font-size: clamp(1.2rem, 1.8vw, 1.5rem);
       font-weight: 800;
       letter-spacing: -0.03em;
       color: var(--ink-primary);
@@ -103,7 +103,7 @@
     .site-nav {
       display: flex;
       align-items: center;
-      gap: clamp(1rem, 2.4vw, 2rem);
+      gap: clamp(0.9rem, 2.4vw, 2rem);
     }
 
     .site-nav a {
@@ -120,7 +120,7 @@
       color: var(--accent);
     }
 
-    /* Full-Bleed Opening Hero Bleeding to y = 0 with Subtle Live Three.js 3D Backdrop */
+    /* Hero Section with Subtle Live Three.js Wireframe Backdrop */
     .hero {
       position: relative;
       padding: clamp(6.5rem, 12dvh, 8.5rem) clamp(1.25rem, 5vw, 4rem) clamp(3.5rem, 7dvh, 5.5rem);
@@ -147,19 +147,19 @@
     }
 
     .hero h1 {
-      margin: 0 auto 1.15rem;
+      margin: 0 auto 1.1rem;
       max-width: 18ch;
       font-family: var(--font-display);
-      font-size: clamp(2.85rem, 6.6vw, 5.9rem);
+      font-size: clamp(2.8rem, 6.4vw, 5.6rem);
       font-weight: 800;
-      line-height: 0.96;
+      line-height: 0.98;
       letter-spacing: -0.04em;
       color: var(--ink-primary);
     }
 
     .hero-copy {
       margin: 0 auto 1.85rem;
-      max-width: 48ch;
+      max-width: 50ch;
       font-size: var(--text-body);
       line-height: 1.6;
       color: var(--ink-secondary);
@@ -189,12 +189,13 @@
 
     .btn-primary:focus-visible,
     .card-link:focus-visible,
-    .table-link:focus-visible {
+    .table-link:focus-visible,
+    .search-input:focus-visible {
       outline: 2px solid var(--accent);
-      outline-offset: 3px;
+      outline-offset: 2px;
     }
 
-    /* Wide Featured Interactive Stage Preview Below Hero Headline */
+    /* Featured Project Preview */
     .featured-stage {
       position: relative;
       z-index: 2;
@@ -256,13 +257,7 @@
       color: var(--ink-secondary);
     }
 
-    .featured-stage__meta {
-      margin: 0;
-      font-size: var(--text-sm);
-      color: var(--ink-secondary);
-    }
-
-    /* Main Content Sections */
+    /* Main Sections */
     .section {
       max-width: 76rem;
       margin: 0 auto;
@@ -274,16 +269,16 @@
       flex-wrap: wrap;
       align-items: flex-end;
       justify-content: space-between;
-      gap: 1.5rem 2rem;
-      margin-bottom: clamp(2rem, 4dvh, 2.75rem);
+      gap: 1.25rem 2rem;
+      margin-bottom: 1.5rem;
     }
 
     .section-head__copy {
-      max-width: 40rem;
+      max-width: 42rem;
     }
 
     .section-head h2 {
-      margin: 0 0 0.65rem;
+      margin: 0 0 0.55rem;
       font-family: var(--font-display);
       font-size: var(--text-heading);
       font-weight: 800;
@@ -298,7 +293,36 @@
       color: var(--ink-secondary);
     }
 
-    /* Connected Segmented Filter Control (non-button selection control) */
+    /* Search and Category Filter Toolbar */
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+      margin-bottom: 1.75rem;
+    }
+
+    .search-wrap {
+      flex: 1 1 260px;
+      max-width: 26rem;
+    }
+
+    .search-input {
+      width: 100%;
+      padding: 0.72rem 1rem;
+      border-radius: var(--radius-control);
+      border: 1px solid var(--border-strong);
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+    }
+
+    .search-input::placeholder {
+      color: var(--ink-secondary);
+    }
+
     .segmented-filter {
       display: inline-grid;
       grid-auto-flow: column;
@@ -316,7 +340,7 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      padding: 0.55rem 0.95rem;
+      padding: 0.52rem 0.9rem;
       border-radius: 7px;
       font-size: var(--text-sm);
       font-weight: 600;
@@ -343,6 +367,13 @@
       outline-offset: 2px;
     }
 
+    .result-count {
+      margin: 0 0 1.1rem;
+      font-size: var(--text-sm);
+      color: var(--ink-secondary);
+      font-variant-numeric: tabular-nums;
+    }
+
     /* Showcase Grid */
     .module-grid {
       display: grid;
@@ -365,10 +396,6 @@
       border-color: var(--border-strong);
     }
 
-    .module-card[hidden] {
-      display: none;
-    }
-
     .module-card__visual {
       aspect-ratio: 16 / 10;
       background-color: #e9f0f6;
@@ -377,16 +404,11 @@
       place-items: center;
     }
 
-    .module-card__visual img {
-      width: 100%;
-      height: 100%;
-      object-fit: cover;
-      display: block;
-    }
-
+    .module-card__visual img,
     .module-card__visual svg {
       width: 100%;
       height: 100%;
+      object-fit: cover;
       display: block;
     }
 
@@ -454,6 +476,16 @@
       text-decoration: underline;
     }
 
+    .empty-state {
+      padding: 2.25rem;
+      text-align: center;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      color: var(--ink-secondary);
+      font-size: var(--text-body);
+    }
+
     /* Case-Based Learning Table with Neutral Gray Header (#F2F2F2) */
     .table-wrap {
       background-color: var(--bg-surface);
@@ -502,10 +534,6 @@
 
     .study-cta-row {
       margin-top: 1.5rem;
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      gap: 1.25rem;
     }
 
     /* Footer */
@@ -564,6 +592,11 @@
         grid-template-columns: 1fr;
       }
 
+      .search-wrap {
+        max-width: none;
+        width: 100%;
+      }
+
       .segmented-filter {
         display: grid;
         grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -612,8 +645,8 @@
     <div class="site-header__inner">
       <a class="brand" href="#top">Belajar Three.js</a>
       <nav class="site-nav" aria-label="Navigasi utama">
-        <a href="#modul">Modul</a>
-        <a href="#studi-kasus">Studi Kasus</a>
+        <a href="#showcase">Showcase</a>
+        <a href="#catatan-percobaan">Studi Kasus</a>
         <a href="https://github.com/bangjamz/belajarthreejs" target="_blank" rel="noopener">GitHub</a>
       </nav>
     </div>
@@ -622,17 +655,17 @@
   <section class="hero" id="top">
     <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
     <div class="hero-content">
-      <h1>Eksplorasi Web 3D Interaktif</h1>
+      <h1>Showcase Belajar Three.js</h1>
       <p class="hero-copy">
-        Showcase proyek dan bahan praktikum Three.js, WebGL shader, serta scroll storytelling untuk mahasiswa S1 Informatika UIM Cirebon.
+        Kumpulan contoh project dan bahan belajar Web 3D, Three.js, dan scroll animation untuk mahasiswa, peserta workshop, maupun umum.
       </p>
-      <a class="btn-primary" href="./contoh%20web%206/">Buka Proyek Unggulan</a>
+      <a class="btn-primary" href="./contoh%20web%206/">Lihat Contoh Terbaru</a>
 
       <div class="featured-stage">
         <div class="featured-stage__media">
           <img
             src="./contoh%20web%206/assets/keyframes-v2/06-finale-end.png"
-            alt="Tampilan sajian akhir Warung Jus BangJamz dengan efek embun segar"
+            alt="Preview Warung Jus BangJamz"
             width="1920"
             height="1080"
           />
@@ -640,13 +673,10 @@
         <div class="featured-stage__body">
           <h2>Warung Jus BangJamz</h2>
           <p>
-            Website storytelling berbasis scroll yang memadukan 600 frame fisika cairan Google Flow, YIQ Hue Rotation Shader, GPU sharpening, dan pembatasan kecepatan scroll.
-          </p>
-          <p class="featured-stage__meta">
-            Buka langsung untuk mencoba transisi belah buah, tuang susu, cipratan, hingga Finale Close-Up.
+            Website produk minuman dengan efek scroll animation. Video transisi buah dan susu dari Google Flow dipecah menjadi urutan gambar, lalu dijalankan mengikuti gerakan scroll di Three.js, lengkap dengan warna background yang berganti dan halaman menu.
           </p>
           <div>
-            <a class="card-link" href="./contoh%20web%206/">Jelajahi tampilan penuh -></a>
+            <a class="card-link" href="./contoh%20web%206/">Buka halaman penuh -></a>
           </div>
         </div>
       </div>
@@ -654,163 +684,44 @@
   </section>
 
   <main>
-    <section class="section" id="modul" aria-labelledby="judul-modul">
+    <section class="section" id="showcase" aria-labelledby="judul-showcase">
       <div class="section-head">
         <div class="section-head__copy">
-          <h2 id="judul-modul">Enam Modul Praktikum Siap Dibuka Penuh</h2>
-          <p>Pilih topik yang ingin dipelajari, lalu buka halaman demonya secara penuh untuk mengamati interaksi kamera, shader, dan struktur kodenya.</p>
+          <h2 id="judul-showcase">Daftar Showcase</h2>
+          <p>Klik salah satu project untuk membuka demonya secara penuh, atau cari berdasarkan topik yang ingin dipelajari.</p>
         </div>
-        <fieldset class="segmented-filter" aria-label="Saring modul berdasarkan topik">
+      </div>
+
+      <div class="toolbar">
+        <div class="search-wrap">
+          <input
+            type="search"
+            id="showcase-search"
+            class="search-input"
+            placeholder="Cari project atau topik (misal: hardware, scroll, shader, motion)..."
+            aria-label="Cari showcase"
+          />
+        </div>
+        <fieldset class="segmented-filter" aria-label="Saring kategori showcase">
           <label><input type="radio" name="modul-filter" value="all" checked />Semua</label>
-          <label><input type="radio" name="modul-filter" value="3d" />Model 3D</label>
+          <label><input type="radio" name="modul-filter" value="3d" />3D Model</label>
           <label><input type="radio" name="modul-filter" value="scroll" />Scroll</label>
           <label><input type="radio" name="modul-filter" value="motion" />Motion</label>
         </fieldset>
       </div>
 
-      <div class="module-grid" id="module-grid">
-        <article class="module-card" data-cat="3d">
-          <div class="module-card__visual" aria-hidden="true">
-            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-              <rect width="480" height="300" fill="#132230" />
-              <g stroke="#5eb2e6" stroke-width="1.5" fill="none" opacity="0.55">
-                <polygon points="240,56 362,118 240,180 118,118" />
-                <polygon points="240,94 362,156 240,218 118,156" />
-                <polygon points="240,132 362,194 240,256 118,194" />
-              </g>
-              <circle cx="318" cy="112" r="7" fill="#ffffff" />
-              <circle cx="176" cy="182" r="7" fill="#5eb2e6" />
-              <line x1="240" y1="56" x2="240" y2="256" stroke="#ffffff" stroke-opacity="0.28" stroke-dasharray="4 5" />
-            </svg>
-          </div>
-          <div class="module-card__body">
-            <h3>JAMZ 3D Exploded Showcase</h3>
-            <p>Visualisasi perangkat keras terurai (JamzBook Pro dan JamzPhone X) dengan rotasi orbit 360 derajat, pin callout 3D-ke-2D, dan kaca pembesar komponen.</p>
-            <div class="module-card__foot">
-              <a class="card-link" href="./contoh%20web%201/jamz-3d-standalone.html">Buka halaman penuh -></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="module-card" data-cat="3d">
-          <div class="module-card__visual" aria-hidden="true">
-            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-              <rect width="480" height="300" fill="#172a3a" />
-              <circle cx="240" cy="150" r="92" fill="none" stroke="#8ad2ff" stroke-width="2" opacity="0.7" />
-              <circle cx="240" cy="150" r="56" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.5" />
-              <circle cx="240" cy="150" r="18" fill="#5eb2e6" />
-              <g stroke="#dceeff" stroke-width="2.2" opacity="0.8">
-                <line x1="240" y1="62" x2="240" y2="128" />
-                <line x1="240" y1="172" x2="240" y2="238" />
-                <line x1="152" y1="150" x2="218" y2="150" />
-                <line x1="262" y1="150" x2="328" y2="150" />
-                <line x1="178" y1="88" x2="224" y2="134" />
-                <line x1="256" y1="166" x2="302" y2="212" />
-                <line x1="302" y1="88" x2="256" y2="134" />
-                <line x1="224" y1="166" x2="178" y2="212" />
-              </g>
-            </svg>
-          </div>
-          <div class="module-card__body">
-            <h3>TF-90X High-Bypass Turbofan</h3>
-            <p>Penjelas mesin jet turbofan 3D interaktif yang menampilkan susunan bilah turbin, aliran udara, dan kontrol inspeksi untuk pembelajaran teknik.</p>
-            <div class="module-card__foot">
-              <a class="card-link" href="./contoh%20web%202/">Buka halaman penuh -></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="module-card" data-cat="motion">
-          <div class="module-card__visual" aria-hidden="true">
-            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-              <rect width="480" height="300" fill="#18344c" />
-              <rect x="64" y="54" width="220" height="192" rx="14" fill="#234d70" stroke="#7ec5f2" stroke-opacity="0.5" />
-              <rect x="308" y="44" width="108" height="212" rx="14" fill="#1e415e" stroke="#ffffff" stroke-opacity="0.45" />
-              <polygon points="160,124 202,150 160,176" fill="#ffffff" />
-              <line x1="330" y1="198" x2="394" y2="198" stroke="#7ec5f2" stroke-width="4" stroke-linecap="round" />
-              <line x1="330" y1="214" x2="376" y2="214" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
-            </svg>
-          </div>
-          <div class="module-card__body">
-            <h3>Motion Reel Kampus UIM</h3>
-            <p>Mesin animasi web dengan sinkronisasi audio dan tiga varian rasio (16:9 YouTube serta 9:16 Reels) untuk media promosi program studi.</p>
-            <div class="module-card__foot">
-              <a class="card-link" href="./contoh%20web%203/">Buka utama -></a>
-              <div class="card-sublinks">
-                <a href="./contoh%20web%203/v2/">V2</a>
-                <a href="./contoh%20web%203/manajemen-ritel/">Ritel</a>
-              </div>
-            </div>
-          </div>
-        </article>
-
-        <article class="module-card" data-cat="3d">
-          <div class="module-card__visual" aria-hidden="true">
-            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-              <rect width="480" height="300" fill="#0f1b28" />
-              <path d="M240 52 C266 86 276 132 276 184 L204 184 C204 132 214 86 240 52 Z" fill="#e8f2fb" />
-              <circle cx="240" cy="126" r="16" fill="#1466a8" />
-              <polygon points="204,158 172,202 204,192" fill="#d94545" />
-              <polygon points="276,158 308,202 276,192" fill="#d94545" />
-              <path d="M222 192 Q240 248 258 192 Z" fill="#f59e0b" />
-            </svg>
-          </div>
-          <div class="module-card__body">
-            <h3>Roket 3D: Cara Kerja Roket</h3>
-            <p>Latihan fondasi Three.js dalam satu berkas HTML: merangkai scene, geometri primitif, kamera, pencahayaan, dan animasi edukatif ringan.</p>
-            <div class="module-card__foot">
-              <a class="card-link" href="./contoh%20web%204%20roket%20belajar/">Buka halaman penuh -></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="module-card" data-cat="scroll">
-          <div class="module-card__visual" aria-hidden="true">
-            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
-              <rect width="480" height="300" fill="#fef3dc" />
-              <circle cx="170" cy="150" r="64" fill="#f59e0b" opacity="0.88" />
-              <circle cx="292" cy="150" r="56" fill="#e11d48" opacity="0.85" />
-              <rect x="218" y="64" width="44" height="172" rx="22" fill="none" stroke="#15222a" stroke-width="2.5" opacity="0.45" />
-              <circle cx="240" cy="112" r="8" fill="#15222a" />
-            </svg>
-          </div>
-          <div class="module-card__body">
-            <h3>Jus Segar Bu Darmi (Scroll v2)</h3>
-            <p>Pengantar teknik scroll-driven animation sederhana untuk memahami pemetaan posisi gulir ke perubahan elemen visual dan narasi.</p>
-            <div class="module-card__foot">
-              <a class="card-link" href="./contoh%20web%205%20jus%20scroll/">Buka halaman penuh -></a>
-            </div>
-          </div>
-        </article>
-
-        <article class="module-card" data-cat="scroll">
-          <div class="module-card__visual">
-            <img
-              src="./contoh%20web%206/assets/keyframes-v2/01-hero-start.png"
-              alt="Tampilan makro stroberi dan jeruk Warung Jus BangJamz"
-              width="1920"
-              height="1080"
-            />
-          </div>
-          <div class="module-card__body">
-            <h3>Warung Jus BangJamz (Nano Flow 3D)</h3>
-            <p>Produksi penuh 6 beat scroll: 600 frame WebP, YIQ Hue Rotation Shader bebas artefak, GPU sharpening, Scroll Velocity Clamping, dan katalog menu 7 varian.</p>
-            <div class="module-card__foot">
-              <a class="card-link" href="./contoh%20web%206/">Buka halaman penuh -></a>
-              <div class="card-sublinks">
-                <a href="https://github.com/bangjamz/belajarthreejs/blob/main/contoh%20web%206/docs/studi-kasus-iterasi-dan-troubleshooting.md" target="_blank" rel="noopener">Panduan</a>
-              </div>
-            </div>
-          </div>
-        </article>
+      <p class="result-count" id="result-count" aria-live="polite"></p>
+      <div class="module-grid" id="module-grid"></div>
+      <div class="empty-state" id="empty-state" hidden>
+        Tidak ada showcase yang cocok dengan kata kunci tersebut. Coba kata kunci lain seperti <strong>3d</strong>, <strong>scroll</strong>, atau <strong>motion</strong>.
       </div>
     </section>
 
-    <section class="section" id="studi-kasus" aria-labelledby="judul-studi-kasus">
+    <section class="section" id="catatan-percobaan" aria-labelledby="judul-catatan">
       <div class="section-head">
         <div class="section-head__copy">
-          <h2 id="judul-studi-kasus">Studi Kasus Iterasi: Gagal vs Berhasil</h2>
-          <p>Mahasiswa dapat mengunduh dan mengamati langsung video percobaan gagal, penyebab teknisnya, hingga hasil akhir yang mulus di Google Drive.</p>
+          <h2 id="judul-catatan">Catatan Percobaan: Gagal dan Berhasil</h2>
+          <p>Di project Warung Jus BangJamz, prosesnya tidak langsung berhasil sekali coba. File hasil percobaan yang gagal tetap disimpan sebagai bahan belajar troubleshooting.</p>
         </div>
       </div>
 
@@ -818,79 +729,192 @@
         <table class="study-table">
           <thead>
             <tr>
-              <th>Arsip Percobaan</th>
+              <th>File Percobaan</th>
               <th>Status</th>
-              <th>Pelajaran Teknis untuk Mahasiswa</th>
-              <th>Tautan Google Drive</th>
+              <th>Ringkasan Masalah atau Solusi</th>
+              <th>Link File</th>
             </tr>
           </thead>
           <tbody>
             <tr>
               <td>clips 1v1.mp4</td>
-              <td>Gagal (Uji Coba)</td>
-              <td>Jumlah potongan buah berlipat ganda karena jarak Start-End terlalu jauh tanpa larangan objek tambahan di prompt.</td>
-              <td><a class="table-link" href="https://drive.google.com/file/d/1CQOi-8YGcz5ji5l6ZAiS6W_UKavBrK93/view" target="_blank" rel="noopener">Buka video</a></td>
+              <td>Gagal</td>
+              <td>Jumlah potongan buah jadi berlebih karena perubahan frame awal ke akhir terlalu jauh dan prompt belum membatasi jumlah objek.</td>
+              <td><a class="table-link" href="https://drive.google.com/file/d/1CQOi-8YGcz5ji5l6ZAiS6W_UKavBrK93/view" target="_blank" rel="noopener">Lihat video</a></td>
             </tr>
             <tr>
               <td>clips 1v2.mp4</td>
-              <td>Gagal (Uji Coba)</td>
-              <td>Muncul efek potongan slide di 1 detik terakhir akibat perbedaan skala buah yang ekstrem antara frame awal dan akhir.</td>
-              <td><a class="table-link" href="https://drive.google.com/file/d/1wYCBgjV6WXRfK5awhFaoGFUIqdBFknUE/view" target="_blank" rel="noopener">Buka video</a></td>
+              <td>Gagal</td>
+              <td>Di 1 detik terakhir terjadi potongan seperti transisi slide karena ukuran buah di frame awal dan akhir terlalu jomplang.</td>
+              <td><a class="table-link" href="https://drive.google.com/file/d/1wYCBgjV6WXRfK5awhFaoGFUIqdBFknUE/view" target="_blank" rel="noopener">Lihat video</a></td>
             </tr>
             <tr>
               <td>clips 3.mp4</td>
-              <td>Gagal (Hard-Cut)</td>
-              <td>Berubah seperti slide PowerPoint karena warna latar Start Frame dan End Frame berbeda.</td>
-              <td><a class="table-link" href="https://drive.google.com/file/d/1_5sUHTmsxPkWN4Y6OmDQRyyo2eci2YG5/view" target="_blank" rel="noopener">Buka video</a></td>
+              <td>Gagal</td>
+              <td>Hasilnya seperti 2 slide PowerPoint yang ditempel karena warna background frame awal dan akhir dibuat berbeda.</td>
+              <td><a class="table-link" href="https://drive.google.com/file/d/1_5sUHTmsxPkWN4Y6OmDQRyyo2eci2YG5/view" target="_blank" rel="noopener">Lihat video</a></td>
             </tr>
             <tr>
               <td>Gambar v1 (Flow)</td>
               <td>Tidak Konsisten</td>
-              <td>Bentuk gelas berubah antar keyframe (polos menjadi berulir) saat tidak dikunci dengan posisi pixel-locked.</td>
-              <td><a class="table-link" href="https://drive.google.com/drive/folders/1EkSrCP8f9Tmp_kKjBLS9ouW3rLf9YSAj" target="_blank" rel="noopener">Buka folder</a></td>
+              <td>Bentuk gelas berubah antar keyframe (dari polos jadi berulir) karena belum memakai posisi keyframe yang terkunci.</td>
+              <td><a class="table-link" href="https://drive.google.com/drive/folders/1EkSrCP8f9Tmp_kKjBLS9ouW3rLf9YSAj" target="_blank" rel="noopener">Lihat folder</a></td>
             </tr>
             <tr>
               <td>6 Keyframe v2</td>
               <td>Berhasil</td>
-              <td>Enam keyframe 1920x1080 dengan warna biru studio seragam dan posisi gelas terkunci agar transisi Flow mengalir.</td>
-              <td><a class="table-link" href="https://drive.google.com/drive/folders/1AqS4RC-aaP676iO5kOvZ5ilXgP6G_e-x" target="_blank" rel="noopener">Buka folder</a></td>
+              <td>Enam keyframe dengan 1 warna background biru seragam dan posisi gelas sama persis agar animasi Flow mulus.</td>
+              <td><a class="table-link" href="https://drive.google.com/drive/folders/1AqS4RC-aaP676iO5kOvZ5ilXgP6G_e-x" target="_blank" rel="noopener">Lihat folder</a></td>
             </tr>
             <tr>
               <td>5 Video Raw Final</td>
               <td>Berhasil</td>
-              <td>Lima video 5 detik Omni 1.2 Flash yang mulus berantai, lalu diekstrak ke 600 frame WebP dan diwarnai lewat YIQ Shader.</td>
-              <td><a class="table-link" href="https://drive.google.com/drive/folders/1Xwli7PTEw7CAnvhnOqGi3OIGl3WV3qCz" target="_blank" rel="noopener">Buka folder</a></td>
+              <td>Lima video 5 detik Omni 1.2 Flash yang menyambung rapi, lalu dipecah jadi frame gambar untuk diputar di Three.js.</td>
+              <td><a class="table-link" href="https://drive.google.com/drive/folders/1Xwli7PTEw7CAnvhnOqGi3OIGl3WV3qCz" target="_blank" rel="noopener">Lihat folder</a></td>
             </tr>
             <tr>
-              <td>Aset Mentah PNG 4K</td>
-              <td>Arsip Produksi</td>
-              <td>Backup gambar mentah 4K resolusi penuh hasil tahap awal sebelum optimasi ke WebP.</td>
-              <td><a class="table-link" href="https://drive.google.com/drive/folders/10xk4QWnE8qB43csAx78Y2-ib2WhTqpQ-" target="_blank" rel="noopener">Buka folder</a></td>
+              <td>PNG 4K Mentah</td>
+              <td>File Awal</td>
+              <td>Kumpulan gambar PNG 4K mentah sebelum dikompresi ke WebP untuk kebutuhan web.</td>
+              <td><a class="table-link" href="https://drive.google.com/drive/folders/10xk4QWnE8qB43csAx78Y2-ib2WhTqpQ-" target="_blank" rel="noopener">Lihat folder</a></td>
             </tr>
           </tbody>
         </table>
       </div>
 
       <div class="study-cta-row">
-        <a class="btn-primary" href="https://github.com/bangjamz/belajarthreejs/blob/main/contoh%20web%206/docs/studi-kasus-iterasi-dan-troubleshooting.md" target="_blank" rel="noopener">Baca Catatan Studi Kasus Lengkap</a>
-        <a class="card-link" href="https://drive.google.com/drive/folders/1DXkNJ2a97w_uSypjZOxbDMjUhyco2IoN" target="_blank" rel="noopener">Buka seluruh arsip di Google Drive -></a>
+        <a class="btn-primary" href="https://github.com/bangjamz/belajarthreejs/blob/main/contoh%20web%206/docs/studi-kasus-iterasi-dan-troubleshooting.md" target="_blank" rel="noopener">Baca Catatan Lengkap di GitHub</a>
       </div>
     </section>
   </main>
 
   <footer class="site-footer">
     <div>
-      <strong>Dr. Indra Surya Permana, S.Sos., M.M., M.Kom.</strong> Prodi S1 Informatika, Universitas Insan Mahardika Cirebon.
+      <strong>Dr. Indra Surya Permana</strong> | Koleksi Showcase dan Bahan Belajar Three.js
     </div>
     <div class="footer-links">
       <a href="https://github.com/bangjamz/belajarthreejs" target="_blank" rel="noopener">GitHub</a>
-      <a href="https://drive.google.com/drive/folders/1DXkNJ2a97w_uSypjZOxbDMjUhyco2IoN" target="_blank" rel="noopener">Google Drive</a>
       <a href="#top">Kembali ke atas</a>
     </div>
   </footer>
 
   <script type="module">
     import * as THREE from 'three';
+
+    // Data daftar showcase: cukup tambah 1 objek baru di sini setiap ada project baru!
+    const SHOWCASE_ITEMS = [
+      {
+        title: 'JAMZ Hardware Exploded View',
+        cat: '3d',
+        keywords: 'hardware laptop smartphone exploded view orbit controls 3d callout threejs',
+        desc: 'Showcase 3D laptop dan smartphone yang bisa diputar 360 derajat. Komponen hardware bisa dibuka (exploded view) dan diklik untuk melihat detail tiap bagian.',
+        href: './contoh%20web%201/jamz-3d-standalone.html',
+        cta: 'Buka demo ->',
+        svg: `<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="300" fill="#132230" />
+          <g stroke="#5eb2e6" stroke-width="1.5" fill="none" opacity="0.55">
+            <polygon points="240,56 362,118 240,180 118,118" />
+            <polygon points="240,94 362,156 240,218 118,156" />
+            <polygon points="240,132 362,194 240,256 118,194" />
+          </g>
+          <circle cx="318" cy="112" r="7" fill="#ffffff" />
+          <circle cx="176" cy="182" r="7" fill="#5eb2e6" />
+          <line x1="240" y1="56" x2="240" y2="256" stroke="#ffffff" stroke-opacity="0.28" stroke-dasharray="4 5" />
+        </svg>`,
+      },
+      {
+        title: 'TF-90X Turbofan 3D',
+        cat: '3d',
+        keywords: 'turbofan mesin jet engine 3d model orbit controls animasi turbin threejs',
+        desc: 'Model 3D mesin jet turbofan interaktif. Pengunjung bisa memutar kamera, melihat putaran bilah turbin, dan mengecek fungsi tiap bagian mesin.',
+        href: './contoh%20web%202/',
+        cta: 'Buka demo ->',
+        svg: `<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="300" fill="#172a3a" />
+          <circle cx="240" cy="150" r="92" fill="none" stroke="#8ad2ff" stroke-width="2" opacity="0.7" />
+          <circle cx="240" cy="150" r="56" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.5" />
+          <circle cx="240" cy="150" r="18" fill="#5eb2e6" />
+          <g stroke="#dceeff" stroke-width="2.2" opacity="0.8">
+            <line x1="240" y1="62" x2="240" y2="128" />
+            <line x1="240" y1="172" x2="240" y2="238" />
+            <line x1="152" y1="150" x2="218" y2="150" />
+            <line x1="262" y1="150" x2="328" y2="150" />
+            <line x1="178" y1="88" x2="224" y2="134" />
+            <line x1="256" y1="166" x2="302" y2="212" />
+            <line x1="302" y1="88" x2="256" y2="134" />
+            <line x1="224" y1="166" x2="178" y2="212" />
+          </g>
+        </svg>`,
+      },
+      {
+        title: 'Motion Reel Promosi Kampus',
+        cat: 'motion',
+        keywords: 'motion graphics reel video audio canvas 16:9 9:16 promosi',
+        desc: 'Animasi motion graphics berbasis web dengan audio. Dibuat sebagai contoh render video promosi langsung dari browser dalam format 16:9 dan 9:16.',
+        href: './contoh%20web%203/',
+        cta: 'Buka utama ->',
+        sublinks: [
+          { label: 'Versi 2', href: './contoh%20web%203/v2/' },
+          { label: 'Ritel', href: './contoh%20web%203/manajemen-ritel/' },
+        ],
+        svg: `<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="300" fill="#18344c" />
+          <rect x="64" y="54" width="220" height="192" rx="14" fill="#234d70" stroke="#7ec5f2" stroke-opacity="0.5" />
+          <rect x="308" y="44" width="108" height="212" rx="14" fill="#1e415e" stroke="#ffffff" stroke-opacity="0.45" />
+          <polygon points="160,124 202,150 160,176" fill="#ffffff" />
+          <line x1="330" y1="198" x2="394" y2="198" stroke="#7ec5f2" stroke-width="4" stroke-linecap="round" />
+          <line x1="330" y1="214" x2="376" y2="214" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
+        </svg>`,
+      },
+      {
+        title: 'Simulasi Roket 3D',
+        cat: '3d',
+        keywords: 'roket rocket dasar pemula scene geometry camera lighting threejs html',
+        desc: 'Contoh dasar belajar Three.js dalam satu file HTML. Cocok untuk pemula yang baru mengenal cara membuat scene, geometry, camera, dan lighting.',
+        href: './contoh%20web%204%20roket%20belajar/',
+        cta: 'Buka demo ->',
+        svg: `<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="300" fill="#0f1b28" />
+          <path d="M240 52 C266 86 276 132 276 184 L204 184 C204 132 214 86 240 52 Z" fill="#e8f2fb" />
+          <circle cx="240" cy="126" r="16" fill="#1466a8" />
+          <polygon points="204,158 172,202 204,192" fill="#d94545" />
+          <polygon points="276,158 308,202 276,192" fill="#d94545" />
+          <path d="M222 192 Q240 248 258 192 Z" fill="#f59e0b" />
+        </svg>`,
+      },
+      {
+        title: 'Jus Segar Bu Darmi',
+        cat: 'scroll',
+        keywords: 'jus scroll animation dasar pemula parallax html',
+        desc: 'Latihan awal membuat scroll animation sederhana. Posisi scroll halaman dihubungkan langsung dengan perubahan gambar dan teks.',
+        href: './contoh%20web%205%20jus%20scroll/',
+        cta: 'Buka demo ->',
+        svg: `<svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+          <rect width="480" height="300" fill="#fef3dc" />
+          <circle cx="170" cy="150" r="64" fill="#f59e0b" opacity="0.88" />
+          <circle cx="292" cy="150" r="56" fill="#e11d48" opacity="0.85" />
+          <rect x="218" y="64" width="44" height="172" rx="22" fill="none" stroke="#15222a" stroke-width="2.5" opacity="0.45" />
+          <circle cx="240" cy="112" r="8" fill="#15222a" />
+        </svg>`,
+      },
+      {
+        title: 'Warung Jus BangJamz',
+        cat: 'scroll',
+        keywords: 'warung jus bangjamz scroll animation shader webgl google flow video frame threejs',
+        desc: 'Website produk minuman berbasis scroll animation. Video transisi dari Google Flow dipecah jadi frame gambar lalu diputar di Three.js mengikuti scroll, dengan warna background dinamis dan katalog menu.',
+        href: './contoh%20web%206/',
+        cta: 'Buka demo ->',
+        sublinks: [
+          {
+            label: 'Panduan',
+            href: 'https://github.com/bangjamz/belajarthreejs/blob/main/contoh%20web%206/docs/studi-kasus-iterasi-dan-troubleshooting.md',
+            external: true,
+          },
+        ],
+        img: './contoh%20web%206/assets/keyframes-v2/01-hero-start.png',
+        imgAlt: 'Preview stroberi dan jeruk Warung Jus BangJamz',
+      },
+    ];
 
     // 1. Header separation on scroll
     const header = document.getElementById('site-header');
@@ -900,19 +924,66 @@
     window.addEventListener('scroll', syncHeader, { passive: true });
     syncHeader();
 
-    // 2. Segmented filter for showcase modules
-    const radios = document.querySelectorAll('input[name="modul-filter"]');
-    const cards = document.querySelectorAll('.module-card');
-    radios.forEach((radio) => {
-      radio.addEventListener('change', () => {
-        const val = radio.value;
-        cards.forEach((card) => {
-          card.hidden = val !== 'all' && card.dataset.cat !== val;
-        });
-      });
-    });
+    // 2. Render, search, and filter showcase cards
+    const gridEl = document.getElementById('module-grid');
+    const countEl = document.getElementById('result-count');
+    const emptyEl = document.getElementById('empty-state');
+    const searchEl = document.getElementById('showcase-search');
+    const filterRadios = document.querySelectorAll('input[name="modul-filter"]');
 
-    // 3. Lightweight Ambient Three.js Geometric Wireframe Backdrop in Hero
+    function renderCards() {
+      const activeCat = document.querySelector('input[name="modul-filter"]:checked')?.value || 'all';
+      const query = (searchEl?.value || '').trim().toLowerCase();
+
+      const filtered = SHOWCASE_ITEMS.filter((item) => {
+        const matchCat = activeCat === 'all' || item.cat === activeCat;
+        const haystack = `${item.title} ${item.desc} ${item.keywords}`.toLowerCase();
+        const matchQuery = !query || haystack.includes(query);
+        return matchCat && matchQuery;
+      });
+
+      if (countEl) {
+        countEl.textContent = `Menampilkan ${filtered.length} dari ${SHOWCASE_ITEMS.length} showcase`;
+      }
+
+      if (emptyEl) emptyEl.hidden = filtered.length > 0;
+      if (!gridEl) return;
+
+      gridEl.innerHTML = filtered
+        .map((item) => {
+          const visual = item.img
+            ? `<img src="${item.img}" alt="${item.imgAlt || item.title}" width="1920" height="1080" />`
+            : item.svg;
+          const subHtml = item.sublinks?.length
+            ? `<div class="card-sublinks">${item.sublinks
+                .map(
+                  (s) =>
+                    `<a href="${s.href}"${s.external ? ' target="_blank" rel="noopener"' : ''}>${s.label}</a>`
+                )
+                .join('')}</div>`
+            : '';
+          return `
+            <article class="module-card">
+              <div class="module-card__visual"${item.img ? '' : ' aria-hidden="true"'}>${visual}</div>
+              <div class="module-card__body">
+                <h3>${item.title}</h3>
+                <p>${item.desc}</p>
+                <div class="module-card__foot">
+                  <a class="card-link" href="${item.href}">${item.cta}</a>
+                  ${subHtml}
+                </div>
+              </div>
+            </article>
+          `;
+        })
+        .join('');
+    }
+
+    filterRadios.forEach((radio) => radio.addEventListener('change', renderCards));
+    if (searchEl) searchEl.addEventListener('input', renderCards);
+    renderCards();
+
+    // 3. Lightweight Ambient Three.js Wireframe Backdrop in Hero
     const canvas = document.getElementById('hero-canvas');
     const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
 
@@ -928,17 +999,15 @@
         const group = new THREE.Group();
         scene.add(group);
 
-        const geoA = new THREE.IcosahedronGeometry(2.6, 1);
         const wireA = new THREE.LineSegments(
-          new THREE.WireframeGeometry(geoA),
+          new THREE.WireframeGeometry(new THREE.IcosahedronGeometry(2.6, 1)),
           new THREE.LineBasicMaterial({ color: 0x1466a8, transparent: true, opacity: 0.16 })
         );
         wireA.position.set(-4.2, 0.6, -1.5);
         group.add(wireA);
 
-        const geoB = new THREE.TorusKnotGeometry(1.7, 0.42, 72, 12);
         const wireB = new THREE.LineSegments(
-          new THREE.WireframeGeometry(geoB),
+          new THREE.WireframeGeometry(new THREE.TorusKnotGeometry(1.7, 0.42, 72, 12)),
           new THREE.LineBasicMaterial({ color: 0x1466a8, transparent: true, opacity: 0.14 })
         );
         wireB.position.set(4.5, 0.2, -2.0);
@@ -958,10 +1027,14 @@
         let px = 0;
         let py = 0;
         if (!reducedMotion) {
-          window.addEventListener('pointermove', (e) => {
-            px = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.4;
-            py = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.25;
-          }, { passive: true });
+          window.addEventListener(
+            'pointermove',
+            (e) => {
+              px = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.4;
+              py = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.25;
+            },
+            { passive: true }
+          );
         }
 
         const renderFrame = (t) => {
