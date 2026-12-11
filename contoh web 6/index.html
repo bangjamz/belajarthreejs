@@ -1,0 +1,323 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Warung Jus BangJamz | Jus Segar, Paling JosJis.</title>
+  <meta name="description" content="Warung Jus BangJamz menghadirkan racikan stroberi petik pagi, jeruk manis perasan pertama, mangga, melon, alpukat, durian, dan susu segar dingin. Jus segar, paling JosJis.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body id="top">
+  <div id="stage-loader" class="stage-loader" aria-live="polite">
+    <div class="stage-loader__inner">
+      <p class="stage-loader__brand">Warung Jus BangJamz</p>
+      <p class="stage-loader__status" id="loader-status">Menyiapkan kesegaran 4K...</p>
+    </div>
+  </div>
+
+  <header class="corner-header" id="corner-header" inert>
+    <a href="#top" class="brand-mark" id="brand-home" data-qa-label="brand: Warung Jus BangJamz">Warung Jus BangJamz</a>
+    <nav class="corner-actions" aria-label="Aksi utama">
+      <a href="#menu-section" class="btn-outline" id="nav-menu-link">Lihat Menu</a>
+      <button type="button" class="btn-primary btn-compact" data-open-dialog="order-modal">Pesan Sekarang</button>
+    </nav>
+  </header>
+
+  <main class="stage" id="parallax-stage" aria-label="Cerita interaktif Warung Jus BangJamz">
+    <canvas id="stage-bg-canvas" class="stage-canvas stage-canvas--bg" aria-hidden="true"></canvas>
+
+    <section class="hero-sandwich" id="hero-sandwich" aria-label="Pembuka Warung Jus BangJamz">
+      <h1 class="cover-title" id="cover-title" data-qa-label="cover-title: WARUNG JUS BANGJAMZ">
+        <span class="cover-title__line">WARUNG JUS</span>
+        <span class="cover-title__line cover-title__line--accent">BANGJAMZ</span>
+      </h1>
+    </section>
+
+    <canvas id="stage-front-canvas" class="stage-canvas stage-canvas--front" aria-hidden="true"></canvas>
+
+    <div class="story-layer" id="story-layer">
+      <section class="beat-copy beat-copy--hero" id="beat-hero-sub" data-beat="1" aria-label="Tagline utama">
+        <p class="hero-tagline" data-qa-label="hero-tagline">Jus Segar, Paling JosJis. Perasan pertama stroberi dan jeruk segar setiap pagi.</p>
+      </section>
+
+      <section class="beat-copy beat-copy--upper-left" data-beat="2" aria-label="Proses pembelahan buah segar" hidden>
+        <h2>Buah Matang Pohon, Dibelah Saat Dipesan</h2>
+        <p>Stroberi petik pagi dan jeruk manis segar dibelah langsung di depan mata. Murni sari buah perasan pertama tanpa konsentrat maupun pengawet.</p>
+      </section>
+
+      <section class="beat-copy beat-copy--left" data-beat="3" aria-label="Gelas kaca bening bersih" hidden>
+        <h2>Gelas Bening, Takaran Jujur Tanpa Gula Biang</h2>
+        <p>Setiap sajian dimulai dari gelas bersih dan bahan yang bisa kamu lihat utuh. Manis segarnya lahir dari buah matang pilihan, bukan sirup buatan.</p>
+      </section>
+
+      <section class="beat-copy beat-copy--left beat-copy--on-dark" data-beat="4" aria-label="Tuangan susu segar dingin" hidden>
+        <h2>Susu Segar Dingin, Lembut di Setiap Tegukan</h2>
+        <p>Aliran susu segar murni bersuhu dingin berpadu pas dengan tekstur buah asli. Creamy, ringan, dan tetap segar diminum siang terik.</p>
+      </section>
+
+      <section class="beat-copy beat-copy--left beat-copy--on-dark" data-beat="5" aria-label="Potongan buah dan cipratan susu" hidden>
+        <h2>Cemplung Buah Asli, Segarnya Langsung Pecah</h2>
+        <p>Potongan stroberi asam manis, bulir jeruk wangi, dan daun mint segar menyatu dalam sekali adukan dingin. Sekali sedot, rasa lelah langsung hilang.</p>
+      </section>
+
+      <section class="beat-copy beat-copy--finale" data-beat="6" aria-label="Sajian akhir dan penawaran" hidden>
+        <h2>Siap Coba Jus Paling JosJis Hari Ini?</h2>
+        <p>Racikan stroberi, jeruk manis, dan susu dingin dibuat segar begitu pesanan masuk. Geser ke bawah untuk melihat pilihan menu buah lengkap kami.</p>
+        <div class="finale-actions">
+          <a href="#menu-section" class="btn-primary" id="finale-menu-cta">Lihat Daftar Menu</a>
+        </div>
+        <p class="finale-meta">Buka setiap hari pukul 08.00 sampai 21.00 WIB di Cirebon. Ambil di warung atau antar cepat.</p>
+      </section>
+    </div>
+
+    <div class="webgl-fallback" id="webgl-fallback" hidden>
+      <img src="./assets/layers/bg-studio-main-3840.webp" alt="Latar studio Warung Jus BangJamz" class="webgl-fallback__bg">
+      <img src="./assets/layers/juice-finale-glass-3840.webp" alt="Segelas jus susu stroberi jeruk Warung Jus BangJamz" class="webgl-fallback__glass">
+    </div>
+  </main>
+
+  <div class="scroll-track" id="scroll-track" aria-hidden="true"></div>
+
+  <section id="menu-section" class="menu-section" aria-labelledby="menu-section-heading">
+    <div class="menu-container">
+      <div class="menu-section__head">
+        <div class="menu-section__intro">
+          <h2 id="menu-section-heading">Pilih Varian Jus Segar Favoritmu</h2>
+          <p>Semua buah matang pohon diblender langsung saat dipesan tanpa gula biang dan tanpa pengawet. Pilih ukuran porsi untuk menyesuaikan harga.</p>
+        </div>
+
+        <fieldset class="segmented-control menu-size-switcher" aria-label="Pilih ukuran porsi menu">
+          <legend class="sr-only">Ukuran porsi</legend>
+          <label class="segmented-option">
+            <input type="radio" name="page-menu-size" value="reguler" checked>
+            <span>Reguler 400 ml</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="page-menu-size" value="besar">
+            <span>Besar 600 ml</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="page-menu-size" value="literan">
+            <span>Literan 1000 ml</span>
+          </label>
+        </fieldset>
+      </div>
+
+      <div class="menu-grid">
+        <!-- 1. Signature Stroberi Jeruk Susu -->
+        <article class="juice-card">
+          <div class="juice-card__visual juice-card__visual--signature">
+            <img src="./assets/layers/mobile/juice-finale-glass-1920.webp" alt="Stroberi Jeruk Susu JosJis">
+          </div>
+          <div class="juice-card__body">
+            <h3>Stroberi Jeruk Susu JosJis</h3>
+            <p>Perpaduan andalan stroberi petik pagi, perasan jeruk manis segar, susu dingin murni, dan sentuhan daun mint.</p>
+            <div class="juice-card__foot">
+              <span class="juice-card__price" data-price-reguler="Rp18.000" data-price-besar="Rp24.000" data-price-literan="Rp48.000">Rp18.000</span>
+              <button type="button" class="btn-card-order" data-order-variant="Stroberi Jeruk Susu JosJis">Pesan</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 2. Stroberi Susu Murni -->
+        <article class="juice-card">
+          <div class="juice-card__visual juice-card__visual--strawberry">
+            <img src="./assets/layers/mobile/strawberry-whole-1920.webp" alt="Stroberi Susu Murni">
+          </div>
+          <div class="juice-card__body">
+            <h3>Stroberi Susu Murni</h3>
+            <p>Stroberi merah matang pilihan diblender lembut bersama susu segar dingin dengan keseimbangan asam manis alami.</p>
+            <div class="juice-card__foot">
+              <span class="juice-card__price" data-price-reguler="Rp17.000" data-price-besar="Rp23.000" data-price-literan="Rp46.000">Rp17.000</span>
+              <button type="button" class="btn-card-order" data-order-variant="Stroberi Susu Murni">Pesan</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 3. Jeruk Peras Pertama -->
+        <article class="juice-card">
+          <div class="juice-card__visual juice-card__visual--orange">
+            <img src="./assets/layers/mobile/orange-whole-1920.webp" alt="Jeruk Peras Pertama">
+          </div>
+          <div class="juice-card__body">
+            <h3>Jeruk Peras Pertama</h3>
+            <p>Seratus persen perasan murni jeruk manis segar lengkap dengan bulir buah asli yang ringan dan bikin melek.</p>
+            <div class="juice-card__foot">
+              <span class="juice-card__price" data-price-reguler="Rp15.000" data-price-besar="Rp20.000" data-price-literan="Rp40.000">Rp15.000</span>
+              <button type="button" class="btn-card-order" data-order-variant="Jeruk Peras Pertama">Pesan</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 4. Mangga Harum Manis -->
+        <article class="juice-card">
+          <div class="juice-card__visual juice-card__visual--photo juice-card__visual--mango">
+            <img src="./assets/menu-fruits/menu-mangga.webp" alt="Segelas jus mangga harum manis dingin">
+          </div>
+          <div class="juice-card__body">
+            <h3>Mangga Harum Manis</h3>
+            <p>Daging mangga harum manis matang pohon bertekstur kental dan wangi, cocok untuk pecinta rasa tropis lembut.</p>
+            <div class="juice-card__foot">
+              <span class="juice-card__price" data-price-reguler="Rp16.000" data-price-besar="Rp22.000" data-price-literan="Rp44.000">Rp16.000</span>
+              <button type="button" class="btn-card-order" data-order-variant="Mangga Harum Manis">Pesan</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 5. Melon Madu Segar -->
+        <article class="juice-card">
+          <div class="juice-card__visual juice-card__visual--photo juice-card__visual--melon">
+            <img src="./assets/menu-fruits/menu-melon.webp" alt="Segelas jus melon madu hijau dingin dengan daun mint">
+          </div>
+          <div class="juice-card__body">
+            <h3>Melon Madu Segar</h3>
+            <p>Melon hijau madu dingin dengan rasa manis ringan yang menenangkan tenggorokan, dipadukan daun mint segar.</p>
+            <div class="juice-card__foot">
+              <span class="juice-card__price" data-price-reguler="Rp15.000" data-price-besar="Rp20.000" data-price-literan="Rp40.000">Rp15.000</span>
+              <button type="button" class="btn-card-order" data-order-variant="Melon Madu Segar">Pesan</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 6. Alpukat Mentega Creamy -->
+        <article class="juice-card">
+          <div class="juice-card__visual juice-card__visual--photo juice-card__visual--avocado">
+            <img src="./assets/menu-fruits/menu-alpukat.webp" alt="Segelas jus alpukat mentega creamy dengan cokelat">
+          </div>
+          <div class="juice-card__body">
+            <h3>Alpukat Mentega Creamy</h3>
+            <p>Alpukat mentega berdaging tebal diblender kental bersama susu segar dingin dan sentuhan cokelat alami yang pas.</p>
+            <div class="juice-card__foot">
+              <span class="juice-card__price" data-price-reguler="Rp19.000" data-price-besar="Rp25.000" data-price-literan="Rp50.000">Rp19.000</span>
+              <button type="button" class="btn-card-order" data-order-variant="Alpukat Mentega Creamy">Pesan</button>
+            </div>
+          </div>
+        </article>
+
+        <!-- 7. Durian Montong Lumer -->
+        <article class="juice-card">
+          <div class="juice-card__visual juice-card__visual--photo juice-card__visual--durian">
+            <img src="./assets/menu-fruits/menu-durian.webp" alt="Segelas jus durian montong lumer dingin">
+          </div>
+          <div class="juice-card__body">
+            <h3>Durian Montong Lumer</h3>
+            <p>Daging durian montong asli beraroma legit diblender halus dengan susu dingin murni, lembut dan lumer di lidah.</p>
+            <div class="juice-card__foot">
+              <span class="juice-card__price" data-price-reguler="Rp24.000" data-price-besar="Rp32.000" data-price-literan="Rp64.000">Rp24.000</span>
+              <button type="button" class="btn-card-order" data-order-variant="Durian Montong Lumer">Pesan</button>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <footer class="site-footer">
+        <div class="site-footer__info">
+          <p class="site-footer__brand">Warung Jus BangJamz</p>
+          <p>Jus segar perasan pertama setiap hari di Cirebon. Buka pukul 08.00 sampai 21.00 WIB.</p>
+        </div>
+        <div class="site-footer__actions">
+          <button type="button" class="btn-primary" data-open-dialog="order-modal">Pesan Sekarang</button>
+          <a href="#top" class="btn-outline" id="back-to-top">Kembali ke Atas</a>
+        </div>
+      </footer>
+    </div>
+  </section>
+
+  <dialog id="order-modal" class="bangjamz-dialog" aria-labelledby="order-modal-title">
+    <div class="dialog-shell">
+      <div class="dialog-header">
+        <h2 id="order-modal-title">Pesan Segar di Warung Jus BangJamz</h2>
+        <button type="button" class="dialog-close" data-close-dialog aria-label="Tutup form pemesanan">Tutup</button>
+      </div>
+
+      <form class="dialog-body order-form" id="order-form">
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Pilih varian jus</span>
+            <select id="order-variant" name="variant">
+              <option value="Stroberi Jeruk Susu JosJis" data-reguler="18000" data-besar="24000" data-literan="48000">Stroberi Jeruk Susu JosJis</option>
+              <option value="Stroberi Susu Murni" data-reguler="17000" data-besar="23000" data-literan="46000">Stroberi Susu Murni</option>
+              <option value="Jeruk Peras Pertama" data-reguler="15000" data-besar="20000" data-literan="40000">Jeruk Peras Pertama</option>
+              <option value="Mangga Harum Manis" data-reguler="16000" data-besar="22000" data-literan="44000">Mangga Harum Manis</option>
+              <option value="Melon Madu Segar" data-reguler="15000" data-besar="20000" data-literan="40000">Melon Madu Segar</option>
+              <option value="Alpukat Mentega Creamy" data-reguler="19000" data-besar="25000" data-literan="50000">Alpukat Mentega Creamy</option>
+              <option value="Durian Montong Lumer" data-reguler="24000" data-besar="32000" data-literan="64000">Durian Montong Lumer</option>
+            </select>
+          </label>
+
+          <label class="form-field">
+            <span>Jumlah porsi</span>
+            <input type="number" id="order-qty" name="qty" min="1" max="20" value="1">
+          </label>
+        </div>
+
+        <fieldset class="segmented-control" aria-label="Ukuran porsi pesanan">
+          <legend class="field-legend">Ukuran porsi</legend>
+          <label class="segmented-option">
+            <input type="radio" name="order-size" value="reguler" checked>
+            <span>Reguler 400 ml</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="order-size" value="besar">
+            <span>Besar 600 ml</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="order-size" value="literan">
+            <span>Literan 1000 ml</span>
+          </label>
+        </fieldset>
+
+        <fieldset class="segmented-control" aria-label="Tingkat manis">
+          <legend class="field-legend">Tingkat manis</legend>
+          <label class="segmented-option">
+            <input type="radio" name="order-sweet" value="Tanpa gula" checked>
+            <span>Tanpa gula</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="order-sweet" value="Manis alami">
+            <span>Manis alami</span>
+          </label>
+          <label class="segmented-option">
+            <input type="radio" name="order-sweet" value="Manis pas">
+            <span>Manis pas</span>
+          </label>
+        </fieldset>
+
+        <div class="form-grid">
+          <label class="form-field">
+            <span>Nama pemesan</span>
+            <input type="text" id="order-name" name="customerName" placeholder="Tulis nama panggilan" required>
+          </label>
+
+          <label class="form-field">
+            <span>Catatan tambahan</span>
+            <input type="text" id="order-note" name="note" placeholder="Contoh: es sedikit, ekstra daun mint">
+          </label>
+        </div>
+
+        <div class="order-summary">
+          <div>
+            <p class="order-summary__label">Estimasi total pesanan</p>
+            <p class="order-summary__total" id="order-total">Rp18.000</p>
+          </div>
+          <button type="submit" class="btn-primary">Buat Ringkasan Pesanan</button>
+        </div>
+
+        <div class="order-confirmation" id="order-confirmation" hidden aria-live="polite"></div>
+      </form>
+    </div>
+  </dialog>
+
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./vendor/three.module.min.js"
+      }
+    }
+  </script>
+  <script type="module" src="./app.js"></script>
+</body>
+</html>

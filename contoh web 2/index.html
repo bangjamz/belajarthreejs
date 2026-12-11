@@ -1,0 +1,3502 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TF-90X — Interactive 3D High-Bypass Turbofan Explainer</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;600;700&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="styles.css" />
+  <script type="importmap">
+  {
+    "imports": {
+      "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+      "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+    }
+  }
+  </script>
+</head>
+<body>
+  <!-- Loading Splash -->
+  <div id="loader">
+    <div class="loader-ring"></div>
+    <div class="loader-title">TF-90X // HIGH-BYPASS TURBOFAN</div>
+    <div class="loader-sub" id="loader-status">Synthesizing 3D aerodynamic geometry &amp; shaders…</div>
+  </div>
+
+  <!-- Three.js WebGL Viewport -->
+  <div id="viewport"></div>
+  <div class="vignette-overlay"></div>
+
+  <!-- 3D Projected Callout Pins & Hover Inspection Tooltip -->
+  <div id="pins-layer"></div>
+  <div id="hover-tooltip">
+    <div class="tt-tag" id="tt-tag">N1 SPOOL</div>
+    <div class="tt-name" id="tt-name">Wide-Chord Fan</div>
+    <div class="tt-meta" id="tt-meta">Carbon-titanium composite blades</div>
+  </div>
+
+  <!-- Floating HUD Chrome -->
+  <div id="hud">
+    <!-- Top Command Bar -->
+    <header class="top-bar">
+      <div class="glass-panel brand-chip hud-hideable">
+        <span class="brand-dot" id="status-dot"></span>
+        <span class="brand-title">TF-90X Turbofan</span>
+        <span class="brand-sub">BPR 9.2:1 · DUAL-SPOOL · BRAYTON CYCLE</span>
+      </div>
+
+      <div class="top-controls">
+        <!-- View Modes -->
+        <div class="glass-panel segmented-control hud-hideable" role="group" aria-label="Render mode">
+          <button class="seg-btn active" data-mode="cutaway" title="180° cutaway section">Cutaway</button>
+          <button class="seg-btn" data-mode="cowling" title="Closed aerodynamic nacelle">Cowling</button>
+          <button class="seg-btn" data-mode="xray" title="Holographic X-Ray CAD view">X-Ray</button>
+          <button class="seg-btn thermal" data-mode="thermal" title="FLIR Thermal IR thermography">Thermal IR</button>
+        </div>
+
+        <!-- Feature Toggles -->
+        <button class="tool-pill hud-hideable" id="btn-explode" title="Exploded axial view (E)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 12h6M14 12h6M8 8l-4 4 4 4M16 8l4 4-4 4"/></svg>
+          <span>Explode</span>
+        </button>
+
+        <button class="tool-pill active hud-hideable" id="btn-airflow" title="Toggle dual-stream airflow visualization">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 8h13a3 3 0 1 0-3-3M3 12h16a3 3 0 1 1-3 3M3 16h10"/></svg>
+          <span>Airflow</span>
+        </button>
+
+        <button class="tool-pill hud-hideable" id="btn-slowmo" title="Slow-motion time dilation (Space)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/></svg>
+          <span>Slow-Mo</span>
+        </button>
+
+        <button class="tool-pill hud-hideable" id="btn-pins" title="Toggle 3D station callouts">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="10" r="3"/><path d="M12 2a8 8 0 0 0-8 8c0 5.4 8 12 8 12s8-6.6 8-12a8 8 0 0 0-8-8z"/></svg>
+          <span>Labels</span>
+        </button>
+
+        <button class="tool-pill warn hud-hideable" id="btn-audio" title="Procedural Web Audio jet synthesizer (A)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M11 5L6 9H2v6h4l5 4V5z"/><path d="M15.5 8.5a5 5 0 0 1 0 7M19 5a9.5 9.5 0 0 1 0 14"/></svg>
+          <span id="audio-label">Sound: OFF</span>
+        </button>
+
+        <button class="tool-pill" id="cinema-toggle" title="Toggle Cinema Mode (H)">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M1 12s4-7 11-7 11 7 11 7-4 7-11 7-11-7-11-7z"/><circle cx="12" cy="12" r="3"/></svg>
+          <span id="cinema-label">HUD</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- Middle Row: Guided Walkthrough Card (Left) + Spool & Explode Aux Card (Right) -->
+    <main class="mid-row">
+      <section class="glass-panel story-card hud-hideable" aria-live="polite">
+        <div class="story-header">
+          <span class="step-badge" id="step-badge">STAGE 01 / 07</span>
+          <span class="step-phase-tag cool" id="step-phase-tag">ARCHITECTURE</span>
+        </div>
+
+        <h1 class="story-title" id="story-title">High-Bypass Turbofan</h1>
+        <div class="story-subtitle" id="story-subtitle">Two Concentric Spools · Two Air Streams</div>
+
+        <p class="story-body" id="story-body">
+          A modern commercial turbofan hides a compact gas turbine core inside a giant ducted fan. Roughly 85% of the thrust comes from cool bypass air accelerated around the core — quieter, cooler, and far more fuel-efficient than a pure jet.
+        </p>
+
+        <div class="story-insight" id="story-insight">
+          Drag anywhere to orbit, scroll to zoom, hover any part to inspect its metallurgy, or step through the Brayton cycle below.
+        </div>
+
+        <div class="stage-metrics">
+          <div class="metric-box">
+            <div class="metric-label" id="m1-label">BYPASS RATIO</div>
+            <div class="metric-val cyan" id="m1-val">9.2 : 1</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" id="m2-label">LOCAL TEMP</div>
+            <div class="metric-val" id="m2-val">15 °C</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" id="m3-label">PRESSURE</div>
+            <div class="metric-val" id="m3-val">1.0 bar</div>
+          </div>
+          <div class="metric-box">
+            <div class="metric-label" id="m4-label">FLOW VELOCITY</div>
+            <div class="metric-val emerald" id="m4-val">240 m/s</div>
+          </div>
+        </div>
+
+        <div class="step-dots" id="step-dots"></div>
+
+        <div class="story-nav">
+          <button class="nav-btn" id="btn-prev">← Prev</button>
+          <button class="nav-btn primary" id="btn-next">Next Stage →</button>
+          <button class="nav-btn tour-btn" id="btn-tour" title="Auto-advance guided tour">Auto</button>
+        </div>
+      </section>
+
+      <aside class="right-aux hud-hideable">
+        <div class="glass-panel aux-card">
+          <div class="aux-heading">
+            <span>DUAL CONCENTRIC SPOOLS</span>
+            <span id="spool-dir-tag">COUNTER-ROT</span>
+          </div>
+          <div class="spool-row">
+            <span class="spool-left"><span class="swatch n1"></span>N1 Fan + LPC + LPT</span>
+            <span class="spool-rpm" id="rpm-n1-val">2,140 RPM</span>
+          </div>
+          <div class="spool-row">
+            <span class="spool-left"><span class="swatch n2"></span>N2 HPC + HPT Core</span>
+            <span class="spool-rpm" id="rpm-n2-val">10,850 RPM</span>
+          </div>
+          <div class="spool-row">
+            <span class="spool-left"><span class="swatch flame"></span>Combustor Core</span>
+            <span class="spool-rpm" id="comb-temp-val">1,490 °C</span>
+          </div>
+        </div>
+
+        <div class="glass-panel aux-card">
+          <div class="aux-heading">
+            <span>AXIAL EXPLODE</span>
+            <span id="explode-pct">0%</span>
+          </div>
+          <div class="slider-control">
+            <input type="range" id="explode-slider" min="0" max="100" value="0" aria-label="Exploded view amount" />
+          </div>
+          <div class="aux-heading" style="margin-top: 2px;">
+            <span>CUTAWAY WINDOW</span>
+            <span id="cutaway-pct">OPEN</span>
+          </div>
+          <div class="slider-control">
+            <input type="range" id="cutaway-slider" min="0" max="100" value="100" aria-label="Cutaway openness" />
+          </div>
+        </div>
+      </aside>
+    </main>
+
+    <!-- Bottom Cockpit Telemetry & Throttle Deck -->
+    <footer class="bottom-deck hud-hideable">
+      <!-- Throttle Quadrant -->
+      <div class="glass-panel throttle-panel">
+        <div class="panel-label-row">
+          <span class="panel-label">THRUST LEVER // FADEC</span>
+          <span class="throttle-readout" id="throttle-label">CRUISE · 78%</span>
+        </div>
+        <div class="throttle-slider-wrap">
+          <input type="range" id="throttle-slider" min="0" max="100" value="78" aria-label="Engine throttle" />
+        </div>
+        <div class="throttle-presets">
+          <button class="preset-btn" data-throttle="18">IDLE</button>
+          <button class="preset-btn" data-throttle="62">CLIMB</button>
+          <button class="preset-btn active" data-throttle="78">CRZ</button>
+          <button class="preset-btn toga" data-throttle="100">TOGA</button>
+          <button class="preset-btn rev" id="btn-rev" title="Deploy Thrust Reverser (R)">REV</button>
+        </div>
+      </div>
+
+      <!-- Live Brayton Cycle Axial Profile -->
+      <div class="glass-panel chart-panel">
+        <div class="panel-label-row">
+          <span class="panel-label">LIVE AXIAL THERMODYNAMIC PROFILE (STATION 0 → 9)</span>
+          <div class="chart-legend">
+            <span><i class="leg-line temp"></i>Temp (°C)</span>
+            <span><i class="leg-line pres"></i>Pressure (bar)</span>
+          </div>
+        </div>
+        <svg id="brayton-svg" viewBox="0 0 520 82" preserveAspectRatio="none"></svg>
+      </div>
+
+      <!-- EICAS Gauges -->
+      <div class="glass-panel eicas-panel">
+        <div class="eicas-gauge">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 64 64">
+              <circle class="gauge-bg" cx="32" cy="32" r="26" stroke-dasharray="122.5 163.4" />
+              <circle class="gauge-arc" id="arc-n1" cx="32" cy="32" r="26" stroke="#38d6ff" stroke-dasharray="122.5 163.4" stroke-dashoffset="30" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-val" id="eicas-n1">84.2</span>
+              <span class="gauge-unit">%</span>
+            </div>
+          </div>
+          <span class="gauge-label">N1 FAN</span>
+        </div>
+
+        <div class="eicas-gauge">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 64 64">
+              <circle class="gauge-bg" cx="32" cy="32" r="26" stroke-dasharray="122.5 163.4" />
+              <circle class="gauge-arc" id="arc-n2" cx="32" cy="32" r="26" stroke="#f2a950" stroke-dasharray="122.5 163.4" stroke-dashoffset="22" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-val" id="eicas-n2">91.6</span>
+              <span class="gauge-unit">%</span>
+            </div>
+          </div>
+          <span class="gauge-label">N2 CORE</span>
+        </div>
+
+        <div class="eicas-gauge">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 64 64">
+              <circle class="gauge-bg" cx="32" cy="32" r="26" stroke-dasharray="122.5 163.4" />
+              <circle class="gauge-arc" id="arc-egt" cx="32" cy="32" r="26" stroke="#ff6238" stroke-dasharray="122.5 163.4" stroke-dashoffset="42" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-val" id="eicas-egt">765</span>
+              <span class="gauge-unit">°C</span>
+            </div>
+          </div>
+          <span class="gauge-label">EGT</span>
+        </div>
+
+        <div class="eicas-gauge">
+          <div class="gauge-ring">
+            <svg viewBox="0 0 64 64">
+              <circle class="gauge-bg" cx="32" cy="32" r="26" stroke-dasharray="122.5 163.4" />
+              <circle class="gauge-arc" id="arc-thr" cx="32" cy="32" r="26" stroke="#38e8a5" stroke-dasharray="122.5 163.4" stroke-dashoffset="35" />
+            </svg>
+            <div class="gauge-center">
+              <span class="gauge-val" id="eicas-thr">298</span>
+              <span class="gauge-unit">kN</span>
+            </div>
+          </div>
+          <span class="gauge-label" id="eicas-thr-label">THRUST</span>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <div class="kbd-hint">Drag: Orbit · Scroll: Zoom · ← / → or 1–7: Stages · Space: Slow-Mo · E: Explode · R: Reverser · A: Audio · H: Cinema</div>
+
+  <script type="module">
+    import * as THREE from 'three';
+    import { OrbitControls } from 'three/addons/controls/OrbitControls.js';
+    import { EffectComposer } from 'three/addons/postprocessing/EffectComposer.js';
+    import { RenderPass } from 'three/addons/postprocessing/RenderPass.js';
+    import { UnrealBloomPass } from 'three/addons/postprocessing/UnrealBloomPass.js';
+    import { OutputPass } from 'three/addons/postprocessing/OutputPass.js';
+
+    // =========================================================================
+    // 1. PROCEDURAL CANVAS TEXTURES & STUDIO ENVIRONMENT (ZERO EXTERNAL ASSETS)
+    // =========================================================================
+
+    function createStudioEnvironment(renderer) {
+      const pmrem = new THREE.PMREMGenerator(renderer);
+      pmrem.compileEquirectangularShader();
+
+      const envScene = new THREE.Scene();
+      envScene.background = new THREE.Color(0x060a12);
+
+      const addPanel = (w, h, color, intensity, pos, lookAt) => {
+        const geo = new THREE.PlaneGeometry(w, h);
+        const mat = new THREE.MeshBasicMaterial({
+          color: new THREE.Color(color).multiplyScalar(intensity),
+          side: THREE.DoubleSide
+        });
+        const mesh = new THREE.Mesh(geo, mat);
+        mesh.position.set(...pos);
+        mesh.lookAt(...lookAt);
+        envScene.add(mesh);
+      };
+
+      // Overhead crisp white softboxes for clean metallic ribbon reflections
+      addPanel(26, 4.5, 0xf2f7ff, 3.2, [0, 12, 3], [0, 0, 0]);
+      addPanel(20, 3.0, 0xd8ebff, 2.2, [-4, 10, -8], [0, 0, 0]);
+      // Cool aerospace cyan flank rim lights
+      addPanel(14, 7, 0x4bc8ff, 1.9, [-14, 3, 6], [0, 0, 0]);
+      addPanel(16, 6, 0x3b8dff, 1.4, [12, 5, -10], [0, 0, 0]);
+      // Warm amber test-cell fill on exhaust / underbelly
+      addPanel(14, 5, 0xff9848, 1.6, [11, -5, 8], [0, 0, 0]);
+      addPanel(22, 6, 0x1a2840, 0.9, [0, -11, 0], [0, 0, 0]);
+      // Specular key strip in front-left
+      addPanel(8, 12, 0xffffff, 2.4, [-8, 6, 13], [0, 0, 0]);
+
+      const rt = pmrem.fromScene(envScene, 0.03);
+      pmrem.dispose();
+      return rt.texture;
+    }
+
+    function createSpinnerSwirlTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Deep matte-satin carbon black base
+      ctx.fillStyle = '#141820';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Subtle spun metal circular micro-lines
+      ctx.strokeStyle = 'rgba(255,255,255,0.035)';
+      ctx.lineWidth = 1;
+      for (let y = 0; y < 512; y += 4) {
+        ctx.beginPath();
+        ctx.moveTo(0, y);
+        ctx.lineTo(512, y);
+        ctx.stroke();
+      }
+
+      // Iconic commercial jet white spiral (in Lathe UV: u = phi [0..1], v = profile [0..1])
+      ctx.fillStyle = '#f3f7ff';
+      ctx.beginPath();
+      const steps = 180;
+      const upper = [];
+      const lower = [];
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps; // 0 = tip, 1 = base
+        if (t < 0.08 || t > 0.88) continue;
+        const n = (t - 0.08) / 0.8;
+        const uCenter = (n * 1.15) % 1.0;
+        const width = 0.045 + n * 0.085;
+        upper.push([uCenter, t, width]);
+      }
+      // Draw wrapped spiral cleanly across u=0..1 seam
+      for (let wrap = -1; wrap <= 1; wrap++) {
+        ctx.beginPath();
+        for (let i = 0; i <= 120; i++) {
+          const n = i / 120;
+          const y = (0.10 + n * 0.78) * 512;
+          const x = (n * 1.05 + wrap) * 512;
+          const w = (14 + n * 38);
+          if (i === 0) ctx.moveTo(x - w * 0.5, y);
+          else ctx.lineTo(x - w * 0.5, y);
+        }
+        for (let i = 120; i >= 0; i--) {
+          const n = i / 120;
+          const y = (0.10 + n * 0.78) * 512;
+          const x = (n * 1.05 + wrap) * 512;
+          const w = (14 + n * 38);
+          ctx.lineTo(x + w * 0.5, y);
+        }
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.ClampToEdgeWrapping;
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createCarbonTitaniumBladeTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Base carbon weave
+      ctx.fillStyle = '#1b212c';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Diagonal twill carbon-fiber weave pattern
+      const cell = 8;
+      for (let y = 0; y < 512; y += cell) {
+        for (let x = 0; x < 512; x += cell) {
+          const phase = ((x / cell) + (y / cell)) % 4;
+          ctx.fillStyle = phase < 2 ? '#232b38' : '#151a23';
+          ctx.fillRect(x, y, cell - 1, cell - 1);
+          if (phase === 0) {
+            ctx.fillStyle = 'rgba(130, 165, 210, 0.08)';
+            ctx.fillRect(x, y, cell - 1, 2);
+          }
+        }
+      }
+
+      // Gleaming brushed Titanium leading edge (u near 0 and u near 1, because UV wraps around chord)
+      // In our airfoil UV, u=0 is leading edge, u=0.5 is trailing edge, u=1.0 returns to leading edge!
+      const drawTiEdge = (x0, w) => {
+        const g = ctx.createLinearGradient(x0, 0, x0 + w, 0);
+        g.addColorStop(0, '#d8e3f0');
+        g.addColorStop(0.5, '#f2f7ff');
+        g.addColorStop(1, '#9fb0c4');
+        ctx.fillStyle = g;
+        ctx.fillRect(x0, 0, w, 512);
+      };
+      drawTiEdge(0, 52);
+      drawTiEdge(460, 52);
+
+      // Crisp bonding seam line
+      ctx.fillStyle = '#0c1018';
+      ctx.fillRect(52, 0, 4, 512);
+      ctx.fillRect(456, 0, 4, 512);
+
+      // Subtle aerodynamic wear/polish near blade tip (top of texture v->1)
+      const tipGrad = ctx.createLinearGradient(0, 0, 0, 90);
+      tipGrad.addColorStop(0, 'rgba(220, 236, 255, 0.25)');
+      tipGrad.addColorStop(1, 'rgba(220, 236, 255, 0)');
+      ctx.fillStyle = tipGrad;
+      ctx.fillRect(0, 0, 512, 90);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      tex.anisotropy = 8;
+      return tex;
+    }
+
+    function createAcousticLinerTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = '#1b2230';
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Acoustic honeycomb micro-perforations
+      ctx.fillStyle = '#0c1017';
+      const step = 10;
+      for (let y = 4; y < 512; y += step) {
+        const off = ((y / step) % 2) * (step * 0.5);
+        for (let x = 4; x < 512; x += step) {
+          ctx.beginPath();
+          ctx.arc(x + off, y, 2.2, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+
+      // Panel seam bands
+      ctx.fillStyle = '#2c3749';
+      ctx.fillRect(0, 124, 512, 6);
+      ctx.fillRect(0, 380, 512, 6);
+      ctx.fillRect(252, 0, 5, 512);
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(4, 2);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createCombustorLinerTexture() {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      // Heat-tinted Inconel superalloy gradient
+      const g = ctx.createLinearGradient(0, 0, 0, 512);
+      g.addColorStop(0.0, '#6a5b54');
+      g.addColorStop(0.3, '#8c6848');
+      g.addColorStop(0.55, '#594258');
+      g.addColorStop(0.8, '#7a523c');
+      g.addColorStop(1.0, '#4f484e');
+      ctx.fillStyle = g;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Effusion cooling micro-slots
+      ctx.fillStyle = 'rgba(10, 6, 4, 0.72)';
+      for (let row = 0; row < 16; row++) {
+        const y = 18 + row * 31;
+        const isPrimaryDilution = (row === 5 || row === 10);
+        const r = isPrimaryDilution ? 8.5 : 3.2;
+        const count = isPrimaryDilution ? 14 : 32;
+        for (let i = 0; i < count; i++) {
+          const x = (i + 0.5) * (512 / count);
+          ctx.beginPath();
+          ctx.arc(x, y, r, 0, Math.PI * 2);
+          ctx.fill();
+          if (isPrimaryDilution) {
+            ctx.strokeStyle = 'rgba(255, 196, 132, 0.35)';
+            ctx.lineWidth = 1.5;
+            ctx.stroke();
+          }
+        }
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(3, 1);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createShaftSplineTexture(baseHex, stripeHex, accentHex) {
+      const c = document.createElement('canvas');
+      c.width = 512;
+      c.height = 512;
+      const ctx = c.getContext('2d');
+
+      ctx.fillStyle = baseHex;
+      ctx.fillRect(0, 0, 512, 512);
+
+      // Longitudinal spline flutes so shaft rotation is unmistakably crisp
+      const flutes = 16;
+      for (let i = 0; i < flutes; i++) {
+        const x = (i / flutes) * 512;
+        ctx.fillStyle = i % 2 === 0 ? stripeHex : 'rgba(0,0,0,0.22)';
+        ctx.fillRect(x, 0, 512 / flutes * 0.42, 512);
+      }
+
+      // Helical chevron tracking stripe so viewer can immediately compare N1 vs N2 speed & direction!
+      ctx.strokeStyle = accentHex;
+      ctx.lineWidth = 18;
+      for (let k = -2; k <= 4; k++) {
+        ctx.beginPath();
+        ctx.moveTo(k * 256, 0);
+        ctx.lineTo(k * 256 + 256, 512);
+        ctx.stroke();
+      }
+
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(1, 3);
+      tex.colorSpace = THREE.SRGBColorSpace;
+      return tex;
+    }
+
+    function createBrushedMetalBumpTexture() {
+      const c = document.createElement('canvas');
+      c.width = 256;
+      c.height = 256;
+      const ctx = c.getContext('2d');
+      ctx.fillStyle = '#808080';
+      ctx.fillRect(0, 0, 256, 256);
+      for (let y = 0; y < 256; y++) {
+        const v = 112 + Math.floor(Math.random() * 32);
+        ctx.fillStyle = `rgb(${v},${v},${v})`;
+        ctx.fillRect(0, y, 256, 1);
+      }
+      const tex = new THREE.CanvasTexture(c);
+      tex.wrapS = THREE.RepeatWrapping;
+      tex.wrapT = THREE.RepeatWrapping;
+      tex.repeat.set(2, 6);
+      return tex;
+    }
+
+    // =========================================================================
+    // 2. PROCEDURAL AERODYNAMIC & CUTAWAY GEOMETRY GENERATORS
+    // =========================================================================
+
+    /**
+     * Generates a lofted 3D cambered, twisted, swept airfoil blade extending along +Y (from rHub to rTip).
+     * Rotate around X to array blades around the engine axis.
+     */
+    function createAirfoilBladeGeometry({
+      rHub,
+      rTip,
+      rootChord,
+      tipChord,
+      midChordBoost = 1.0,
+      rootTwist,      // radians
+      tipTwist,       // radians
+      camber = 0.08,
+      thickness = 0.10,
+      sweepCurve = 0, // S-sweep along axial X
+      leanCurve = 0,  // Tangential lean along Z
+      spanSegs = 12,
+      chordSegs = 12
+    }) {
+      // Closed airfoil section around chord: upper (0 -> 1) then lower (1 -> 0)
+      const secCount = chordSegs * 2;
+      const positions = [];
+      const uvs = [];
+      const indices = [];
+
+      // Normalized NACA-like thickness + parabolic camber loop
+      const section2D = [];
+      for (let i = 0; i < secCount; i++) {
+        const isUpper = i <= chordSegs;
+        const s = isUpper ? (i / chordSegs) : (1 - (i - chordSegs) / chordSegs);
+        // Cosine bunching for crisp leading & trailing edges
+        const sc = 0.5 * (1 - Math.cos(Math.PI * s));
+        const yt = 5 * thickness * (
+          0.2969 * Math.sqrt(Math.max(sc, 0.0001))
+          - 0.1260 * sc
+          - 0.3516 * sc * sc
+          + 0.2843 * sc * sc * sc
+          - 0.1015 * sc * sc * sc * sc
+        );
+        const yc = camber * 4 * sc * (1 - sc);
+        const cx = sc - 0.5;
+        const cy = yc + (isUpper ? yt : -yt);
+        const u = i / secCount;
+        section2D.push({ cx, cy, u });
+      }
+
+      for (let j = 0; j <= spanSegs; j++) {
+        const t = j / spanSegs;
+        const r = rHub + (rTip - rHub) * t;
+        const bell = Math.sin(Math.PI * t);
+        const chord = (rootChord + (tipChord - rootChord) * t) * (1 + (midChordBoost - 1) * bell);
+        const twist = rootTwist + (tipTwist - rootTwist) * t;
+        const thickScale = 1.0 - 0.48 * t;
+        const sweepX = sweepCurve * Math.sin(Math.PI * t * 1.25 - 0.2);
+        const leanZ = leanCurve * Math.sin(Math.PI * t);
+
+        const cosT = Math.cos(twist);
+        const sinT = Math.sin(twist);
+
+        for (let i = 0; i <= secCount; i++) {
+          const p = section2D[i % secCount];
+          const px = p.cx * chord;
+          const py = p.cy * chord * thickScale;
+
+          const x = px * cosT - py * sinT + sweepX;
+          const z = px * sinT + py * cosT + leanZ;
+          const y = r;
+
+          positions.push(x, y, z);
+          uvs.push(i / secCount, t);
+        }
+      }
+
+      const ringStride = secCount + 1;
+      for (let j = 0; j < spanSegs; j++) {
+        for (let i = 0; i < secCount; i++) {
+          const a = j * ringStride + i;
+          const b = a + 1;
+          const c = (j + 1) * ringStride + i;
+          const d = c + 1;
+          indices.push(a, c, b);
+          indices.push(b, c, d);
+        }
+      }
+
+      // Close tip cap cleanly
+      const tipStart = spanSegs * ringStride;
+      const tipCenterIdx = positions.length / 3;
+      const tipSweep = sweepCurve * Math.sin(Math.PI * 1.25 - 0.2);
+      positions.push(tipSweep, rTip, 0);
+      uvs.push(0.5, 1.0);
+      for (let i = 0; i < secCount; i++) {
+        indices.push(tipStart + i, tipCenterIdx, tipStart + i + 1);
+      }
+
+      const geom = new THREE.BufferGeometry();
+      geom.setAttribute('position', new THREE.Float32BufferAttribute(positions, 3));
+      geom.setAttribute('uv', new THREE.Float32BufferAttribute(uvs, 2));
+      geom.setIndex(indices);
+      geom.computeVertexNormals();
+      return geom;
+    }
+
+    /**
+     * Builds a thick-walled revolved shell aligned along World X (Intake = -X, Exhaust = +X)
+     * with solid machined cross-section end-caps at phiStart and phiStart+phiLength.
+     * profile: array of [radius, axialX] forming a CLOSED loop!
+     */
+    function createCutawayShellGroup(profile, {
+      segments = 72,
+      phiStart = 0.42 * Math.PI,
+      phiLength = 1.32 * Math.PI,
+      shellMaterial,
+      capMaterial,
+      addCaps = true
+    }) {
+      const group = new THREE.Group();
+      const lathePts = profile.map(([r, ax]) => new THREE.Vector2(Math.max(0.001, r), ax));
+      const latheGeom = new THREE.LatheGeometry(lathePts, segments, phiStart, phiLength);
+      latheGeom.rotateZ(-Math.PI / 2);
+      latheGeom.computeVertexNormals();
+
+      const shellMesh = new THREE.Mesh(latheGeom, shellMaterial);
+      shellMesh.castShadow = true;
+      shellMesh.receiveShadow = true;
+      group.add(shellMesh);
+
+      if (addCaps && phiLength < Math.PI * 1.99) {
+        const shape = new THREE.Shape();
+        shape.moveTo(profile[0][1], profile[0][0]);
+        for (let i = 1; i < profile.length; i++) {
+          shape.lineTo(profile[i][1], profile[i][0]);
+        }
+        shape.closePath();
+
+        const buildCap = (phi) => {
+          const capGeom = new THREE.ShapeGeometry(shape);
+          const pos = capGeom.attributes.position;
+          const sinP = Math.sin(phi);
+          const cosP = Math.cos(phi);
+          for (let i = 0; i < pos.count; i++) {
+            const ax = pos.getX(i);
+            const r = pos.getY(i);
+            pos.setXYZ(i, ax, -r * sinP, r * cosP);
+          }
+          pos.needsUpdate = true;
+          capGeom.computeVertexNormals();
+          const capMesh = new THREE.Mesh(capGeom, capMaterial);
+          return capMesh;
+        };
+
+        group.add(buildCap(phiStart));
+        group.add(buildCap(phiStart + phiLength));
+      }
+
+      return group;
+    }
+
+    /**
+     * Helper to populate an InstancedMesh of blades around the X axis at axialX.
+     */
+    function createBladeRing(bladeGeom, material, count, axialX, phaseOffset = 0) {
+      const im = new THREE.InstancedMesh(bladeGeom, material, count);
+      const dummy = new THREE.Object3D();
+      for (let i = 0; i < count; i++) {
+        const angle = (i / count) * Math.PI * 2 + phaseOffset;
+        dummy.position.set(axialX, 0, 0);
+        dummy.rotation.set(angle, 0, 0);
+        dummy.updateMatrix();
+        im.setMatrixAt(i, dummy.matrix);
+      }
+      im.instanceMatrix.needsUpdate = true;
+      return im;
+    }
+
+    /**
+     * Partial stator ring (only populates blades inside the solid cutaway arc so cutaway stays visually clear!)
+     */
+    function createCutawayBladeRing(bladeGeom, material, count, axialX, phiStart, phiLength) {
+      // In our world coordinate system after rotateZ(-PI/2):
+      // A blade along +Y rotated by rotX around X points toward:
+      // y = cos(rotX), z = sin(rotX)
+      // Meanwhile Lathe phi points toward: y = -sin(phi), z = cos(phi)
+      // Setting them equal: cos(rotX) = -sin(phi), sin(rotX) = cos(phi) => rotX = phi + PI/2
+      const validAngles = [];
+      for (let i = 0; i < count; i++) {
+        const phi = (i / count) * Math.PI * 2;
+        // Normalize angle relative to phiStart in [0, 2*PI)
+        let rel = (phi - phiStart) % (Math.PI * 2);
+        if (rel < 0) rel += Math.PI * 2;
+        if (rel <= phiLength) {
+          validAngles.push(phi + Math.PI / 2);
+        }
+      }
+      const im = new THREE.InstancedMesh(bladeGeom, material, validAngles.length);
+      const dummy = new THREE.Object3D();
+      validAngles.forEach((angle, idx) => {
+        dummy.position.set(axialX, 0, 0);
+        dummy.rotation.set(angle, 0, 0);
+        dummy.updateMatrix();
+        im.setMatrixAt(idx, dummy.matrix);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      return im;
+    }
+
+    /**
+     * Bolt ring along a casing flange (in cutaway arc or full 360)
+     */
+    function createFlangeBolts(radius, axialX, count, phiStart, phiLength, material, boltRadius = 0.028) {
+      const boltGeom = new THREE.CylinderGeometry(boltRadius, boltRadius, 0.065, 6);
+      boltGeom.rotateZ(Math.PI / 2);
+      const angles = [];
+      for (let i = 0; i < count; i++) {
+        const phi = (i / count) * Math.PI * 2;
+        let rel = (phi - phiStart) % (Math.PI * 2);
+        if (rel < 0) rel += Math.PI * 2;
+        if (rel <= phiLength) angles.push(phi);
+      }
+      const im = new THREE.InstancedMesh(boltGeom, material, angles.length);
+      const dummy = new THREE.Object3D();
+      angles.forEach((phi, idx) => {
+        dummy.position.set(axialX, -radius * Math.sin(phi), radius * Math.cos(phi));
+        dummy.rotation.set(0, 0, 0);
+        dummy.updateMatrix();
+        im.setMatrixAt(idx, dummy.matrix);
+      });
+      im.instanceMatrix.needsUpdate = true;
+      return im;
+    }
+
+    // =========================================================================
+    // 3. CUSTOM GLSL SHADERS (FLAME, MACH EXHAUST, THERMAL IR, X-RAY, FLOOR)
+    // =========================================================================
+
+    const NOISE_GLSL = `
+      float hash31(vec3 p) {
+        p = fract(p * 0.1031);
+        p += dot(p, p.yzx + 33.33);
+        return fract((p.x + p.y) * p.z);
+      }
+      float vnoise(vec3 x) {
+        vec3 i = floor(x);
+        vec3 f = fract(x);
+        f = f * f * (3.0 - 2.0 * f);
+        return mix(
+          mix(mix(hash31(i + vec3(0,0,0)), hash31(i + vec3(1,0,0)), f.x),
+              mix(hash31(i + vec3(0,1,0)), hash31(i + vec3(1,1,0)), f.x), f.y),
+          mix(mix(hash31(i + vec3(0,0,1)), hash31(i + vec3(1,0,1)), f.x),
+              mix(hash31(i + vec3(0,1,1)), hash31(i + vec3(1,1,1)), f.x), f.y), f.z
+        );
+      }
+      float fbm(vec3 p) {
+        float v = 0.0;
+        float a = 0.5;
+        for (int i = 0; i < 4; i++) {
+          v += a * vnoise(p);
+          p = p * 2.05 + vec3(13.1, 7.7, 3.3);
+          a *= 0.5;
+        }
+        return v;
+      }
+    `;
+
+    function createCombustorFlameMaterial() {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uTime: { value: 0 },
+          uThrottle: { value: 0.78 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewDir;
+          varying vec3 vLocalPos;
+          void main() {
+            vUv = uv;
+            vLocalPos = position;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vNormalView = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uThrottle;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewDir;
+          varying vec3 vLocalPos;
+          ${NOISE_GLSL}
+
+          void main() {
+            // vUv.y runs 0 (injector end) -> 1 (turbine inlet end)
+            float ax = vUv.y;
+            float angle = vUv.x * 6.283185;
+            // 18 swirling fuel injector tongues!
+            float nozzlePattern = pow(0.5 + 0.5 * cos(angle * 18.0 - ax * 6.5 - uTime * 7.5), 1.7);
+
+            vec3 np = vec3(
+              ax * 5.2 - uTime * (6.0 + uThrottle * 9.0),
+              cos(angle) * 2.6 + sin(uTime * 3.1) * 0.4,
+              sin(angle) * 2.6
+            );
+            float turb = fbm(np);
+            float turb2 = fbm(np * 2.1 - vec3(uTime * 11.0, 0.0, 0.0));
+
+            // Longitudinal flame envelope
+            float fadeIn = smoothstep(0.0, 0.14, ax);
+            float fadeOut = 1.0 - smoothstep(0.62, 1.0, ax);
+            float envelope = fadeIn * fadeOut;
+
+            // Core intensity boosted by 18 discrete swirling injector jets + turbulence
+            float turbContrast = smoothstep(0.24, 0.86, turb * 0.68 + turb2 * 0.32);
+            float flame = envelope * (0.28 + 0.85 * turbContrast) * (0.55 + 0.72 * nozzlePattern * (1.0 - ax * 0.45));
+            flame *= (0.48 + uThrottle * 0.72);
+
+            // Grazing transparency keeps the perforated liner & fuel swirlers clearly visible!
+            float facing = 0.25 + 0.75 * abs(dot(normalize(vNormalView), normalize(vViewDir)));
+
+            // Sculpted physical stoichiometry palette (rich orange-gold fire, zero whiteout!)
+            vec3 bluePilot = vec3(0.16, 0.56, 1.28);
+            vec3 whiteCore = vec3(1.32, 0.92, 0.34);
+            vec3 amberFlame = vec3(1.18, 0.42, 0.06);
+            vec3 crimsonTail = vec3(0.78, 0.12, 0.02);
+
+            vec3 col = mix(crimsonTail, amberFlame, smoothstep(0.16, 0.54, flame));
+            col = mix(col, whiteCore, smoothstep(0.58, 1.05, flame));
+            // Crisp blue stoichiometric pilot core right at the 18 fuel swirlers
+            float pilotMask = (1.0 - smoothstep(0.03, 0.26, ax)) * (0.45 + 0.55 * nozzlePattern);
+            col = mix(col, bluePilot, pilotMask * 0.82);
+
+            float alpha = clamp(flame * facing * 0.48, 0.0, 0.58);
+            if (alpha < 0.015) discard;
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      });
+    }
+
+    function createExhaustPlumeMaterial(isBypassSheath = false) {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        blending: THREE.AdditiveBlending,
+        side: THREE.DoubleSide,
+        uniforms: {
+          uTime: { value: 0 },
+          uThrottle: { value: 0.78 },
+          uReverser: { value: 0.0 },
+          uBypass: { value: isBypassSheath ? 1.0 : 0.0 }
+        },
+        vertexShader: `
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewDir;
+          void main() {
+            vUv = uv;
+            vec4 mvPos = modelViewMatrix * vec4(position, 1.0);
+            vNormalView = normalize(normalMatrix * normal);
+            vViewDir = normalize(-mvPos.xyz);
+            gl_Position = projectionMatrix * mvPos;
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uThrottle;
+          uniform float uReverser;
+          uniform float uBypass;
+          varying vec2 vUv;
+          varying vec3 vNormalView;
+          varying vec3 vViewDir;
+          ${NOISE_GLSL}
+
+          void main() {
+            // vUv.y: 0 at nozzle exit -> 1 at downstream plume end
+            float ax = vUv.y;
+            float angle = vUv.x * 6.283185;
+            float speed = 9.0 + uThrottle * 14.0;
+            float n = fbm(vec3(ax * 4.5 - uTime * speed, cos(angle) * 1.8, sin(angle) * 1.8));
+
+            float fresnel = pow(abs(dot(normalize(vNormalView), normalize(vViewDir))), 1.5);
+            float longitudinal = smoothstep(0.0, 0.11, ax) * pow(1.0 - ax, 1.65);
+
+            if (uBypass > 0.5) {
+              // Cool high-mass outer bypass sheath (diminishes when thrust reverser diverts bypass air forward!)
+              float strength = (1.0 - uReverser * 0.85) * (0.24 + uThrottle * 0.55);
+              float alpha = longitudinal * fresnel * (0.30 + 0.70 * n) * strength * 0.18;
+              vec3 col = mix(vec3(0.14, 0.58, 0.96), vec3(0.40, 0.78, 1.08), n);
+              gl_FragColor = vec4(col, alpha);
+              return;
+            }
+
+            // Core hot jet plume + razor-crisp standing Mach shock diamonds at high throttle!
+            float shockFreq = 22.0;
+            float shockWave = pow(max(0.0, sin(ax * shockFreq - 0.6)), 6.0) * smoothstep(0.55, 0.98, uThrottle) * (1.0 - ax * 0.65);
+            float power = 0.22 + uThrottle * 0.78;
+
+            vec3 tailCol = vec3(0.85, 0.22, 0.05);
+            vec3 coreCol = vec3(1.18, 0.54, 0.14);
+            vec3 diamondCol = vec3(1.15, 0.98, 1.55); // luminous violet-white Mach shock nodes!
+
+            vec3 col = mix(tailCol, coreCol, (1.0 - ax) * 0.75 + n * 0.25);
+            col += diamondCol * shockWave * 1.15;
+
+            float alpha = longitudinal * fresnel * (0.24 + 0.52 * n + shockWave * 1.15) * power * 0.28;
+            gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.62));
+          }
+        `
+      });
+    }
+
+    function createThermalIRMaterial(isOuterBypass = false) {
+      return new THREE.ShaderMaterial({
+        side: THREE.DoubleSide,
+        uniforms: {
+          uThrottle: { value: 0.78 },
+          uExplode: { value: 0.0 },
+          uTime: { value: 0.0 },
+          uIsOuter: { value: isOuterBypass ? 1.0 : 0.0 }
+        },
+        vertexShader: `
+          varying vec3 vWorldPos;
+          varying vec3 vNormalWorld;
+          varying vec3 vViewDir;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            vNormalWorld = normalize(mat3(modelMatrix) * normal);
+            vViewDir = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform float uThrottle;
+          uniform float uExplode;
+          uniform float uTime;
+          uniform float uIsOuter;
+          varying vec3 vWorldPos;
+          varying vec3 vNormalWorld;
+          varying vec3 vViewDir;
+
+          // Authentic FLIR Ironbow scientific colormap (0 = cold indigo -> 1 = white-yellow peak, zero glare!)
+          vec3 ironbow(float t) {
+            t = clamp(t, 0.0, 1.0);
+            vec3 c0 = vec3(0.04, 0.03, 0.22); // 15°C deep indigo
+            vec3 c1 = vec3(0.08, 0.28, 0.72); // 90°C cold blue
+            vec3 c2 = vec3(0.05, 0.68, 0.74); // 240°C cyan
+            vec3 c3 = vec3(0.86, 0.20, 0.46); // 520°C magenta-crimson
+            vec3 c4 = vec3(0.95, 0.48, 0.05); // 950°C blazing orange
+            vec3 c5 = vec3(0.98, 0.86, 0.28); // 1400°C yellow
+            vec3 c6 = vec3(1.06, 0.98, 0.76); // 1750°C crisp peak yellow-white
+            if (t < 0.16) return mix(c0, c1, t / 0.16);
+            if (t < 0.34) return mix(c1, c2, (t - 0.16) / 0.18);
+            if (t < 0.54) return mix(c2, c3, (t - 0.34) / 0.20);
+            if (t < 0.74) return mix(c3, c4, (t - 0.54) / 0.20);
+            if (t < 0.89) return mix(c4, c5, (t - 0.74) / 0.15);
+            return mix(c5, c6, (t - 0.89) / 0.11);
+          }
+
+          void main() {
+            float ax = vWorldPos.x / (1.0 + uExplode * 0.48);
+            float rad = length(vWorldPos.yz);
+
+            float temp = 0.06;
+            temp += smoothstep(-2.8, -1.2, ax) * 0.14;
+            temp += smoothstep(-1.2, 0.85, ax) * 0.32;
+            float combBell = exp(-pow((ax - 1.65) / 0.88, 2.0));
+            temp += combBell * 0.48;
+            float turbTail = smoothstep(1.8, 2.6, ax) * (1.0 - smoothstep(2.6, 6.2, ax) * 0.35);
+            temp = max(temp, turbTail * 0.60);
+
+            float bypassMask = smoothstep(1.28, 1.85, rad) * (1.0 - smoothstep(2.8, 4.4, ax));
+            temp = mix(temp, 0.08 + smoothstep(-3.0, 2.5, ax) * 0.09, max(bypassMask * 0.88, uIsOuter * 0.78));
+            temp *= (0.58 + uThrottle * 0.44);
+
+            vec3 n = normalize(vNormalWorld);
+            vec3 v = normalize(vViewDir);
+            float ndotv = abs(dot(n, v));
+            float rim = pow(1.0 - ndotv, 2.4);
+            float shade = 0.68 + 0.32 * max(dot(n, normalize(vec3(0.3, 0.8, 0.5))), 0.0);
+
+            vec3 col = ironbow(temp) * shade + vec3(0.16, 0.22, 0.34) * rim * 0.45;
+            gl_FragColor = vec4(col, 1.0);
+          }
+        `
+      });
+    }
+
+    function createXRayShellMaterial() {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        side: THREE.DoubleSide,
+        blending: THREE.AdditiveBlending,
+        uniforms: {
+          uColor: { value: new THREE.Color(0x38d6ff) },
+          uTime: { value: 0 }
+        },
+        vertexShader: `
+          varying vec3 vNormalWorld;
+          varying vec3 vViewDir;
+          varying vec3 vWorldPos;
+          void main() {
+            vec4 wp = modelMatrix * vec4(position, 1.0);
+            vWorldPos = wp.xyz;
+            vNormalWorld = normalize(mat3(modelMatrix) * normal);
+            vViewDir = normalize(cameraPosition - wp.xyz);
+            gl_Position = projectionMatrix * viewMatrix * wp;
+          }
+        `,
+        fragmentShader: `
+          uniform vec3 uColor;
+          uniform float uTime;
+          varying vec3 vNormalWorld;
+          varying vec3 vViewDir;
+          varying vec3 vWorldPos;
+          void main() {
+            float fresnel = pow(1.0 - abs(dot(normalize(vNormalWorld), normalize(vViewDir))), 2.4);
+            float scan = 0.5 + 0.5 * sin(vWorldPos.x * 16.0 - uTime * 2.5);
+            float alpha = 0.025 + fresnel * 0.30 + scan * 0.018;
+            vec3 col = uColor * (0.65 + fresnel * 0.85);
+            gl_FragColor = vec4(col, alpha);
+          }
+        `
+      });
+    }
+
+    function createTestCellFloorMaterial() {
+      return new THREE.ShaderMaterial({
+        transparent: true,
+        depthWrite: false,
+        uniforms: {
+          uTime: { value: 0 },
+          uThrottle: { value: 0.78 },
+          uThermalMode: { value: 0.0 }
+        },
+        vertexShader: `
+          varying vec3 vPos;
+          void main() {
+            vPos = position;
+            gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0);
+          }
+        `,
+        fragmentShader: `
+          uniform float uTime;
+          uniform float uThrottle;
+          uniform float uThermalMode;
+          varying vec3 vPos;
+          void main() {
+            // Plane is rotated X = -PI/2 so vPos.x = World X, vPos.y = -World Z
+            vec2 p = vPos.xy;
+            float dist = length(p);
+            float radialFade = 1.0 - smoothstep(4.5, 22.0, dist);
+
+            // Subtle aerospace calibration grid
+            vec2 grid = abs(fract(p * 0.5 - 0.5) - 0.5) / fwidth(p * 0.5);
+            float line = 1.0 - min(min(grid.x, grid.y), 1.0);
+
+            // Concentric test-cell measurement rings
+            float ringDist = abs(fract(dist * 0.25) - 0.5) / fwidth(dist * 0.25);
+            float ring = (1.0 - min(ringDist, 1.0)) * smoothstep(2.0, 4.0, dist);
+
+            // Centerline axial thrust vector guide
+            float axisLine = (1.0 - smoothstep(0.0, 0.045, abs(p.y))) * (1.0 - smoothstep(6.0, 14.0, abs(p.x)));
+
+            // Warm fiery floor bounce light directly beneath combustor (+1.7) and exhaust (+5.0)
+            float combGlow = exp(-pow((p.x - 1.7) / 2.2, 2.0) - pow(p.y / 2.2, 2.0)) * (0.18 + uThrottle * 0.42);
+            float exhGlow  = exp(-pow((p.x - 5.8) / 3.4, 2.0) - pow(p.y / 2.4, 2.0)) * (0.12 + uThrottle * 0.34);
+            // Cool intake suction glow underneath front fan (-3.8)
+            float fanGlow  = exp(-pow((p.x + 3.6) / 2.6, 2.0) - pow(p.y / 2.6, 2.0)) * (0.12 + uThrottle * 0.16);
+
+            vec3 base = vec3(0.05, 0.09, 0.16);
+            vec3 gridCol = vec3(0.18, 0.52, 0.85) * (line * 0.14 + ring * 0.22 + axisLine * 0.32);
+            vec3 glowCol = vec3(0.14, 0.62, 0.98) * fanGlow
+                         + vec3(1.0, 0.44, 0.12) * combGlow
+                         + vec3(0.95, 0.30, 0.08) * exhGlow;
+
+            vec3 col = base * 0.45 + gridCol + glowCol;
+            float alpha = radialFade * (0.48 + line * 0.25 + ring * 0.3 + combGlow + exhGlow + fanGlow);
+            gl_FragColor = vec4(col, clamp(alpha, 0.0, 0.92));
+          }
+        `
+      });
+    }
+
+    // =========================================================================
+    // 4. COMPLETE 9-MODULE HIGH-BYPASS TURBOFAN ENGINE BUILDER
+    // =========================================================================
+
+    function buildTurbofanEngine(scene) {
+      const root = new THREE.Group();
+      scene.add(root);
+
+      // Cutaway arc constants:
+      // Solid back/bottom/top-back from phi = 0.42*PI through PI (back) to 1.72*PI (top-front)
+      // Open cutaway window facing viewer (+Z / upper-front): -0.28*PI to +0.42*PI (126 degrees)
+      const SOLID_START = 0.42 * Math.PI;
+      const SOLID_LEN   = 1.30 * Math.PI;
+      const DOOR_START  = -0.28 * Math.PI;
+      const DOOR_LEN    = 0.70 * Math.PI;
+
+      // Procedural Textures
+      const texSpinner   = createSpinnerSwirlTexture();
+      const texFanBlade  = createCarbonTitaniumBladeTexture();
+      const texAcoustic  = createAcousticLinerTexture();
+      const texCombustor = createCombustorLinerTexture();
+      const texN1Shaft   = createShaftSplineTexture('#2f5980', '#63b4f0', '#a8e4ff');
+      const texN2Shaft   = createShaftSplineTexture('#705028', '#d99e4c', '#ffe29c');
+      const texBrushed   = createBrushedMetalBumpTexture();
+
+      // Shared Physically-Based Aerospace Materials
+      const mats = {
+        intakeChrome: new THREE.MeshPhysicalMaterial({
+          color: 0xe6effa, metalness: 0.96, roughness: 0.11, clearcoat: 0.4,
+          bumpMap: texBrushed, bumpScale: 0.004
+        }),
+        nacelleOuter: new THREE.MeshPhysicalMaterial({
+          color: 0x263245, metalness: 0.72, roughness: 0.28, clearcoat: 0.55, clearcoatRoughness: 0.18,
+          bumpMap: texBrushed, bumpScale: 0.003
+        }),
+        nacelleTranslating: new THREE.MeshPhysicalMaterial({
+          color: 0x314057, metalness: 0.76, roughness: 0.25, clearcoat: 0.5, clearcoatRoughness: 0.2
+        }),
+        acousticLiner: new THREE.MeshStandardMaterial({
+          map: texAcoustic, color: 0xb5c4d8, metalness: 0.42, roughness: 0.62
+        }),
+        cutEdgeAccent: new THREE.MeshStandardMaterial({
+          color: 0xd94b2b, metalness: 0.35, roughness: 0.38, side: THREE.DoubleSide
+        }),
+        cutEdgeSteel: new THREE.MeshStandardMaterial({
+          color: 0x8ea4be, metalness: 0.85, roughness: 0.26, side: THREE.DoubleSide
+        }),
+        spinner: new THREE.MeshPhysicalMaterial({
+          map: texSpinner, metalness: 0.25, roughness: 0.34, clearcoat: 0.65, clearcoatRoughness: 0.22
+        }),
+        fanBlade: new THREE.MeshPhysicalMaterial({
+          map: texFanBlade, metalness: 0.52, roughness: 0.26, clearcoat: 0.45, clearcoatRoughness: 0.2
+        }),
+        titaniumBright: new THREE.MeshStandardMaterial({
+          color: 0xbcc9d8, metalness: 0.90, roughness: 0.22, bumpMap: texBrushed, bumpScale: 0.005
+        }),
+        titaniumDark: new THREE.MeshStandardMaterial({
+          color: 0x5d6c80, metalness: 0.86, roughness: 0.32, bumpMap: texBrushed, bumpScale: 0.006
+        }),
+        coreCase: new THREE.MeshStandardMaterial({
+          color: 0x435064, metalness: 0.84, roughness: 0.34, bumpMap: texBrushed, bumpScale: 0.006
+        }),
+        hpcBlade: new THREE.MeshStandardMaterial({
+          color: 0xd4c9b8, metalness: 0.92, roughness: 0.20
+        }),
+        statorVane: new THREE.MeshStandardMaterial({
+          color: 0x73849c, metalness: 0.85, roughness: 0.30
+        }),
+        n1Shaft: new THREE.MeshStandardMaterial({
+          map: texN1Shaft, metalness: 0.82, roughness: 0.24
+        }),
+        n2Shaft: new THREE.MeshStandardMaterial({
+          map: texN2Shaft, metalness: 0.85, roughness: 0.22
+        }),
+        combustorLiner: new THREE.MeshStandardMaterial({
+          map: texCombustor, metalness: 0.78, roughness: 0.36,
+          emissive: new THREE.Color(0xff4a14), emissiveIntensity: 0.28,
+          side: THREE.DoubleSide
+        }),
+        fuelPipe: new THREE.MeshStandardMaterial({
+          color: 0xd8a866, metalness: 0.92, roughness: 0.20
+        }),
+        hptBlade: new THREE.MeshStandardMaterial({
+          color: 0xa68978, metalness: 0.86, roughness: 0.28,
+          emissive: new THREE.Color(0xff440a), emissiveIntensity: 0.55
+        }),
+        lptBlade: new THREE.MeshStandardMaterial({
+          color: 0x947e78, metalness: 0.85, roughness: 0.30,
+          emissive: new THREE.Color(0xd9360c), emissiveIntensity: 0.22
+        }),
+        exhaustInconel: new THREE.MeshPhysicalMaterial({
+          color: 0x625a69, metalness: 0.90, roughness: 0.28, clearcoat: 0.2,
+          emissive: new THREE.Color(0x88240a), emissiveIntensity: 0.10
+        }),
+        reverserCascade: new THREE.MeshStandardMaterial({
+          color: 0x95a8be, metalness: 0.88, roughness: 0.26
+        }),
+        boltSteel: new THREE.MeshStandardMaterial({
+          color: 0xdde6f2, metalness: 0.94, roughness: 0.18
+        })
+      };
+
+      // Mode override materials (Thermal IR + Holographic X-Ray)
+      const thermalCoreMat  = createThermalIRMaterial(false);
+      const thermalOuterMat = createThermalIRMaterial(true);
+      const xrayShellMat    = createXRayShellMaterial();
+      const flameMat        = createCombustorFlameMaterial();
+      const corePlumeMat    = createExhaustPlumeMaterial(false);
+      const bypassPlumeMat  = createExhaustPlumeMaterial(true);
+
+      // Registries for animation, mode switching, explode, cutaway, and raycast inspection
+      const explodeModules = [];
+      const cutawayDoors = [];
+      const outerCasingsForXray = [];
+      const thermalTaggedMeshes = []; // { mesh, isOuter }
+      const inspectables = [];
+      const n1Rotors = [];
+      const n2Rotors = [];
+
+      function registerInspect(obj, info) {
+        obj.traverse((child) => {
+          if (child.isMesh) {
+            child.userData.inspect = info;
+            inspectables.push(child);
+          }
+        });
+      }
+
+      function registerModeTargets(obj, { isOuter = false, xrayFade = false } = {}) {
+        obj.traverse((child) => {
+          if (child.isMesh && !child.userData.isEffect) {
+            child.userData.origMaterial = child.material;
+            thermalTaggedMeshes.push({ mesh: child, isOuter });
+            if (xrayFade) outerCasingsForXray.push(child);
+          }
+        });
+      }
+
+      function makeModule(name, explodeDelta) {
+        const g = new THREE.Group();
+        g.name = name;
+        root.add(g);
+        explodeModules.push({ group: g, baseX: 0, explodeDelta });
+        return g;
+      }
+
+      // =======================================================================
+      // CONCENTRIC DUAL SHAFTS (Center Reference — stay anchored along axis!)
+      // =======================================================================
+      const shaftsGroup = new THREE.Group();
+      root.add(shaftsGroup);
+
+      // N1 Inner Solid Titanium Shaft (-3.55 to +4.25)
+      const n1ShaftGroup = new THREE.Group();
+      shaftsGroup.add(n1ShaftGroup);
+      const n1Cyl = new THREE.CylinderGeometry(0.21, 0.21, 7.85, 32);
+      n1Cyl.rotateZ(-Math.PI / 2);
+      const n1ShaftMesh = new THREE.Mesh(n1Cyl, mats.n1Shaft);
+      n1ShaftMesh.position.x = 0.35;
+      n1ShaftGroup.add(n1ShaftMesh);
+
+      // Machined shaft bearing collars on N1
+      [-2.8, -1.5, 3.1, 4.1].forEach((bx) => {
+        const collar = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.26, 0.26, 0.14, 28).rotateZ(-Math.PI / 2),
+          mats.titaniumBright
+        );
+        collar.position.x = bx;
+        n1ShaftGroup.add(collar);
+      });
+      n1Rotors.push(n1ShaftGroup);
+      registerInspect(n1ShaftGroup, {
+        tag: 'N1 LOW-PRESSURE SHAFT',
+        name: 'Inner Concentric Drive Shaft',
+        meta: 'Maraging steel-titanium solid shaft linking the rear LPT directly to the front Fan & LPC (~2,600 RPM max).',
+        stageIdx: 3
+      });
+      registerModeTargets(n1ShaftGroup, { isOuter: false, xrayFade: false });
+
+      // N2 Outer Hollow Bronze-Steel Shaft (-1.15 to +2.88) — cut open slightly? No, full spinning concentric sleeve!
+      const n2ShaftGroup = new THREE.Group();
+      shaftsGroup.add(n2ShaftGroup);
+      const n2Profile = [
+        [0.37, -1.15], [0.37, 2.86], [0.27, 2.86], [0.27, -1.15], [0.37, -1.15]
+      ];
+      const n2Hollow = createCutawayShellGroup(n2Profile, {
+        segments: 40, phiStart: 0, phiLength: Math.PI * 2,
+        shellMaterial: mats.n2Shaft, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      n2ShaftGroup.add(n2Hollow);
+      // Distinct N2 coupling flanges
+      [-1.08, 0.72, 2.25, 2.82].forEach((bx) => {
+        const fl = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.42, 0.42, 0.09, 32).rotateZ(-Math.PI / 2),
+          mats.fuelPipe
+        );
+        fl.position.x = bx;
+        n2ShaftGroup.add(fl);
+      });
+      n2Rotors.push(n2ShaftGroup);
+      registerInspect(n2ShaftGroup, {
+        tag: 'N2 HIGH-PRESSURE SHAFT',
+        name: 'Outer Concentric Hollow Shaft',
+        meta: 'Counter-rotates around the N1 shaft at ~12,500 RPM, transmitting HPT power forward to drive the 6-stage HPC.',
+        stageIdx: 3
+      });
+      registerModeTargets(n2ShaftGroup, { isOuter: false, xrayFade: false });
+
+      // =======================================================================
+      // MODULE 0: INTAKE LIP & ACOUSTIC NACELLE BARREL (-5.35 to -2.60)
+      // =======================================================================
+      const modIntake = makeModule('Intake', -2.5);
+
+      // Polished Anti-Ice Intake Leading Lip (-5.35 to -4.65)
+      const lipProfile = [
+        [2.26, -4.65], [2.23, -5.00], [2.16, -5.24], [2.07, -5.34],
+        [1.99, -5.28], [2.02, -5.06], [2.09, -4.65], [2.26, -4.65]
+      ];
+      const lipSolid = createCutawayShellGroup(lipProfile, {
+        segments: 76, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.intakeChrome, capMaterial: mats.cutEdgeAccent
+      });
+      const lipDoor = createCutawayShellGroup(lipProfile, {
+        segments: 44, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.intakeChrome, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      modIntake.add(lipSolid, lipDoor);
+      cutawayDoors.push(lipDoor);
+
+      // Forward Fan Casing & Acoustic Liner Barrel (-4.65 to -2.55)
+      const intakeBarrelProfile = [
+        [2.38, -2.55], [2.36, -3.55], [2.31, -4.25], [2.26, -4.65],
+        [2.09, -4.65], [2.12, -3.60], [2.13, -2.55], [2.38, -2.55]
+      ];
+      const barrelSolid = createCutawayShellGroup(intakeBarrelProfile, {
+        segments: 76, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.nacelleOuter, capMaterial: mats.cutEdgeAccent
+      });
+      const barrelDoor = createCutawayShellGroup(intakeBarrelProfile, {
+        segments: 44, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.nacelleOuter, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      // Dedicated inner acoustic liner sheet
+      const linerGeo = new THREE.CylinderGeometry(2.115, 2.085, 2.02, 64, 1, true, SOLID_START, SOLID_LEN);
+      linerGeo.rotateZ(-Math.PI / 2);
+      const linerMesh = new THREE.Mesh(linerGeo, mats.acousticLiner);
+      linerMesh.position.x = -3.62;
+
+      modIntake.add(barrelSolid, barrelDoor, linerMesh);
+      modIntake.add(createFlangeBolts(2.39, -2.58, 44, SOLID_START, SOLID_LEN, mats.boltSteel, 0.032));
+      cutawayDoors.push(barrelDoor);
+
+      registerInspect(modIntake, {
+        tag: 'STATION 1 · INTAKE',
+        name: 'Aerodynamic Inlet & Acoustic Barrel',
+        meta: 'Bleed-heated aluminum-titanium lip prevents icing while micro-perforated honeycomb liners dampen fan noise.',
+        stageIdx: 1
+      });
+      registerModeTargets(modIntake, { isOuter: true, xrayFade: true });
+
+      // =======================================================================
+      // MODULE 1: NOSE SPINNER & WIDE-CHORD CARBON-TITANIUM FAN (N1 SPOOL)
+      // =======================================================================
+      const modFan = makeModule('FrontFan', -1.55);
+      const fanRotor = new THREE.Group();
+      modFan.add(fanRotor);
+
+      // Ogive Nose Spinner (-5.10 to -3.58)
+      const spinnerPts = [];
+      for (let i = 0; i <= 20; i++) {
+        const t = i / 20;
+        const ax = -5.10 + t * 1.52;
+        const r = 0.015 + 0.625 * Math.pow(t, 0.72);
+        spinnerPts.push(new THREE.Vector2(r, ax));
+      }
+      const spinnerGeom = new THREE.LatheGeometry(spinnerPts, 48);
+      spinnerGeom.rotateZ(-Math.PI / 2);
+      const spinnerMesh = new THREE.Mesh(spinnerGeom, mats.spinner);
+      fanRotor.add(spinnerMesh);
+
+      // Polished nose tip cap
+      const tipCap = new THREE.Mesh(
+        new THREE.SphereGeometry(0.11, 20, 16).scale(1.4, 1, 1),
+        mats.intakeChrome
+      );
+      tipCap.position.x = -5.02;
+      fanRotor.add(tipCap);
+
+      // Fan Hub Drum (-3.58 to -2.72)
+      const fanHubGeom = new THREE.CylinderGeometry(0.71, 0.64, 0.86, 40);
+      fanHubGeom.rotateZ(-Math.PI / 2);
+      const fanHubMesh = new THREE.Mesh(fanHubGeom, mats.titaniumDark);
+      fanHubMesh.position.x = -3.15;
+      fanRotor.add(fanHubMesh);
+
+      // Hub flange bolts
+      fanRotor.add(createFlangeBolts(0.65, -3.56, 22, 0, Math.PI * 2, mats.boltSteel, 0.022));
+
+      // 22 Sculpted Wide-Chord Swept Twisted Airfoil Fan Blades!
+      const fanBladeGeom = createAirfoilBladeGeometry({
+        rHub: 0.64,
+        rTip: 2.065,
+        rootChord: 0.68,
+        tipChord: 0.56,
+        midChordBoost: 1.26,
+        rootTwist: -0.92,
+        tipTwist: -0.34,
+        camber: 0.095,
+        thickness: 0.085,
+        sweepCurve: -0.24,
+        leanCurve: 0.14,
+        spanSegs: 14,
+        chordSegs: 14
+      });
+      const fanBlades = createBladeRing(fanBladeGeom, mats.fanBlade, 22, -3.18);
+      fanRotor.add(fanBlades);
+      n1Rotors.push(fanRotor);
+
+      registerInspect(modFan, {
+        tag: 'STATION 2 · N1 FAN',
+        name: '22 Wide-Chord Carbon-Titanium Fan Blades',
+        meta: '3D-swept woven composite blades with titanium leading edges move ~1,300 kg/s of air, producing ~85% of total thrust.',
+        stageIdx: 1
+      });
+      registerModeTargets(modFan, { isOuter: false, xrayFade: false });
+
+      // =======================================================================
+      // MODULE 2: BYPASS DUCT, OGVs, SPLITTER & ANIMATED THRUST REVERSER
+      // =======================================================================
+      const modBypass = makeModule('BypassDuct', 0.0);
+
+      // Fixed forward bypass outer shell (-2.55 to -0.60)
+      const fwdBypassProfile = [
+        [2.40, -0.60], [2.42, -1.60], [2.38, -2.55],
+        [2.13, -2.55], [2.11, -1.60], [2.06, -0.60], [2.40, -0.60]
+      ];
+      const fwdBypassSolid = createCutawayShellGroup(fwdBypassProfile, {
+        segments: 76, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.nacelleOuter, capMaterial: mats.cutEdgeAccent
+      });
+      const fwdBypassDoor = createCutawayShellGroup(fwdBypassProfile, {
+        segments: 44, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.nacelleOuter, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      modBypass.add(fwdBypassSolid, fwdBypassDoor);
+      cutawayDoors.push(fwdBypassDoor);
+
+      // 38 Bypass Outlet Guide Vanes (OGVs) straightening swirling bypass flow (-2.12 to -1.62)
+      const ogvGeom = createAirfoilBladeGeometry({
+        rHub: 1.11,
+        rTip: 2.11,
+        rootChord: 0.42,
+        tipChord: 0.46,
+        rootTwist: 0.34,
+        tipTwist: 0.20,
+        camber: -0.08,
+        thickness: 0.08,
+        sweepCurve: 0.06,
+        spanSegs: 8,
+        chordSegs: 8
+      });
+      const ogvSolid = createCutawayBladeRing(ogvGeom, mats.titaniumBright, 38, -1.88, SOLID_START, SOLID_LEN);
+      const ogvDoor  = createCutawayBladeRing(ogvGeom, mats.titaniumBright, 38, -1.88, DOOR_START, DOOR_LEN);
+      modBypass.add(ogvSolid, ogvDoor);
+      cutawayDoors.push(ogvDoor);
+
+      // Core Splitter Fairing Nose (-2.64 to -1.10) — divides Bypass vs Core air!
+      const splitterProfile = [
+        [1.14, -1.10], [1.14, -2.10], [1.08, -2.54], [1.04, -2.63],
+        [1.01, -2.54], [0.99, -2.05], [0.94, -1.50], [0.92, -1.10], [1.14, -1.10]
+      ];
+      const splitterSolid = createCutawayShellGroup(splitterProfile, {
+        segments: 64, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.titaniumDark, capMaterial: mats.cutEdgeAccent
+      });
+      const splitterDoor = createCutawayShellGroup(splitterProfile, {
+        segments: 36, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.titaniumDark, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      modBypass.add(splitterSolid, splitterDoor);
+      cutawayDoors.push(splitterDoor);
+
+      // THRUST REVERSER CASCADE GRILLE (stationary inside cowl at x = -0.58 to +0.62)
+      const cascadeGroup = new THREE.Group();
+      modBypass.add(cascadeGroup);
+      // Outer structural cascade ribs + angled deflector louvers
+      const louverGeo = new THREE.BoxGeometry(0.11, 0.24, 0.032);
+      const numCircum = 34;
+      const numRows = 5;
+      const cascadeIM = new THREE.InstancedMesh(louverGeo, mats.reverserCascade, numCircum * numRows);
+      const dummyC = new THREE.Object3D();
+      let cIdx = 0;
+      for (let r = 0; r < numRows; r++) {
+        const ax = -0.44 + r * 0.23;
+        for (let i = 0; i < numCircum; i++) {
+          const phi = (i / numCircum) * Math.PI * 2;
+          const rad = 2.09;
+          dummyC.position.set(ax, -rad * Math.sin(phi), rad * Math.cos(phi));
+          // Orient along radial and tilt forward (-X) to deflect bypass jet forward!
+          dummyC.rotation.set(phi + Math.PI / 2, 0, -0.52);
+          dummyC.updateMatrix();
+          cascadeIM.setMatrixAt(cIdx++, dummyC.matrix);
+        }
+      }
+      cascadeIM.instanceMatrix.needsUpdate = true;
+      cascadeGroup.add(cascadeIM);
+
+      // Cascade longitudinal divider rails
+      for (let i = 0; i < 12; i++) {
+        const phi = (i / 12) * Math.PI * 2;
+        const rail = new THREE.Mesh(new THREE.BoxGeometry(1.18, 0.16, 0.045), mats.titaniumDark);
+        rail.position.set(0.02, -2.09 * Math.sin(phi), 2.09 * Math.cos(phi));
+        rail.rotation.x = phi + Math.PI / 2;
+        cascadeGroup.add(rail);
+      }
+
+      // ARTICULATED BLOCKER DOORS (pivot inward into bypass duct when Thrust Reverser deploys!)
+      const blockerDoors = [];
+      const blockerPivotGroup = new THREE.Group();
+      modBypass.add(blockerPivotGroup);
+      for (let i = 0; i < 12; i++) {
+        const phi = (i / 12) * Math.PI * 2;
+        let rel = (phi - SOLID_START) % (Math.PI * 2);
+        if (rel < 0) rel += Math.PI * 2;
+        if (rel > SOLID_LEN) continue; // Keep cutaway window uncluttered
+        const hingeHolder = new THREE.Group();
+        hingeHolder.position.set(0.75, -1.96 * Math.sin(phi), 1.96 * Math.cos(phi));
+        hingeHolder.rotation.x = phi + Math.PI / 2;
+
+        const pivot = new THREE.Group();
+        const doorPlate = new THREE.Mesh(new THREE.BoxGeometry(0.66, 0.045, 0.72), mats.titaniumBright);
+        doorPlate.position.set(-0.33, -0.02, 0);
+        pivot.add(doorPlate);
+        hingeHolder.add(pivot);
+        blockerPivotGroup.add(hingeHolder);
+        blockerDoors.push(pivot);
+      }
+
+      // TRANSLATING THRUST REVERSER COWL SLEEVE (-0.60 to +2.85) — slides +0.88 aft on REV!
+      const translatingCowlGroup = new THREE.Group();
+      modBypass.add(translatingCowlGroup);
+      const transProfile = [
+        [1.76, 2.85], [2.04, 1.85], [2.26, 0.80], [2.40, -0.60],
+        [2.21, -0.60], [2.08, 0.80], [1.89, 1.85], [1.66, 2.85], [1.76, 2.85]
+      ];
+      const transSolid = createCutawayShellGroup(transProfile, {
+        segments: 76, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.nacelleTranslating, capMaterial: mats.cutEdgeAccent
+      });
+      const transDoor = createCutawayShellGroup(transProfile, {
+        segments: 44, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.nacelleTranslating, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      translatingCowlGroup.add(transSolid, transDoor);
+      cutawayDoors.push(transDoor);
+
+      // Upper Wing Mounting Pylon Stub (adds dramatic aerospace scale!)
+      const pylonGroup = new THREE.Group();
+      const pylonShape = new THREE.Shape();
+      pylonShape.moveTo(-1.3, 2.25);
+      pylonShape.lineTo(2.4, 2.25);
+      pylonShape.lineTo(3.2, 2.95);
+      pylonShape.lineTo(-0.4, 2.95);
+      pylonShape.closePath();
+      const pylonGeom = new THREE.ExtrudeGeometry(pylonShape, {
+        depth: 0.42, bevelEnabled: true, bevelThickness: 0.06, bevelSize: 0.06, bevelSegments: 3
+      });
+      pylonGeom.translate(0, 0, -0.21);
+      const pylonMesh = new THREE.Mesh(pylonGeom, mats.titaniumDark);
+      pylonGroup.add(pylonMesh);
+      modBypass.add(pylonGroup);
+
+      // Underbelly Accessory Gearbox (AGB) + Radial Drive Tower
+      const agbGroup = new THREE.Group();
+      const agbBody = new THREE.Mesh(new THREE.BoxGeometry(1.55, 0.36, 0.86), mats.titaniumDark);
+      agbBody.position.set(0.05, -1.48, -0.18);
+      agbGroup.add(agbBody);
+      for (let f = 0; f < 6; f++) {
+        const fin = new THREE.Mesh(new THREE.BoxGeometry(1.42, 0.03, 0.92), mats.titaniumBright);
+        fin.position.set(0.05, -1.66 + f * 0.055, -0.18);
+        agbGroup.add(fin);
+      }
+      const tower = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.11, 0.72, 16), mats.coreCase);
+      tower.position.set(-0.32, -1.16, -0.12);
+      agbGroup.add(tower);
+      modBypass.add(agbGroup);
+
+      registerInspect(modBypass, {
+        tag: 'BYPASS DUCT & REVERSER',
+        name: 'Bypass Annulus, OGVs & Thrust Reverser',
+        meta: '9.2× more air bypasses the core than enters it. Click REV to slide the translating cowl aft and deploy cascade deflectors!',
+        stageIdx: 2
+      });
+      registerModeTargets(modBypass, { isOuter: true, xrayFade: true });
+      // Keep cascade louvers vivid inside X-Ray
+      registerModeTargets(cascadeGroup, { isOuter: false, xrayFade: false });
+
+      // =======================================================================
+      // MODULE 3: LOW-PRESSURE COMPRESSOR / BOOSTER (3 STAGES — N1 SPOOL)
+      // =======================================================================
+      const modLPC = makeModule('LPC', -0.75);
+      const lpcRotor = new THREE.Group();
+      modLPC.add(lpcRotor);
+
+      const lpcStages = [
+        { x: -2.42, rHub: 0.68, rTip: 1.01, count: 28, chord: 0.18 },
+        { x: -2.06, rHub: 0.72, rTip: 0.98, count: 32, chord: 0.16 },
+        { x: -1.72, rHub: 0.75, rTip: 0.95, count: 36, chord: 0.15 }
+      ];
+
+      // Tapered LPC drum
+      const lpcDrum = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.75, 0.67, 1.05, 40).rotateZ(-Math.PI / 2),
+        mats.titaniumDark
+      );
+      lpcDrum.position.x = -2.06;
+      lpcRotor.add(lpcDrum);
+
+      lpcStages.forEach((st, idx) => {
+        const bGeom = createAirfoilBladeGeometry({
+          rHub: st.rHub - 0.02, rTip: st.rTip,
+          rootChord: st.chord, tipChord: st.chord * 0.85,
+          rootTwist: -0.78, tipTwist: -0.52,
+          camber: 0.11, thickness: 0.11, spanSegs: 6, chordSegs: 8
+        });
+        lpcRotor.add(createBladeRing(bGeom, mats.titaniumBright, st.count, st.x, idx * 0.2));
+
+        // Stationary stator vane row behind each rotor
+        const sGeom = createAirfoilBladeGeometry({
+          rHub: st.rHub + 0.01, rTip: st.rTip + 0.01,
+          rootChord: st.chord * 0.82, tipChord: st.chord * 0.82,
+          rootTwist: 0.52, tipTwist: 0.38,
+          camber: -0.10, thickness: 0.10, spanSegs: 5, chordSegs: 6
+        });
+        modLPC.add(createCutawayBladeRing(sGeom, mats.statorVane, st.count + 4, st.x + 0.17, SOLID_START, SOLID_LEN));
+      });
+      n1Rotors.push(lpcRotor);
+
+      registerInspect(modLPC, {
+        tag: 'STATION 2.3 · N1 BOOSTER',
+        name: '3-Stage Low-Pressure Compressor (LPC)',
+        meta: 'Supercharges core intake air to ~2.4 bar before passing through the S-duct into the high-pressure compressor.',
+        stageIdx: 3
+      });
+      registerModeTargets(modLPC, { isOuter: false, xrayFade: false });
+
+      // =======================================================================
+      // MODULE 4: HIGH-PRESSURE COMPRESSOR (6 STAGES — N2 SPOOL) + PIPING
+      // =======================================================================
+      const modHPC = makeModule('HPC', 0.22);
+      const hpcRotor = new THREE.Group();
+      modHPC.add(hpcRotor);
+
+      // Core casing around HPC (-1.15 to +0.76)
+      const hpcCaseProfile = [
+        [0.98, 0.76], [1.03, -0.20], [1.14, -1.15],
+        [0.94, -1.15], [0.88, -0.20], [0.83, 0.76], [0.98, 0.76]
+      ];
+      const hpcCaseSolid = createCutawayShellGroup(hpcCaseProfile, {
+        segments: 64, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.coreCase, capMaterial: mats.cutEdgeAccent
+      });
+      const hpcCaseDoor = createCutawayShellGroup(hpcCaseProfile, {
+        segments: 36, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.coreCase, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      modHPC.add(hpcCaseSolid, hpcCaseDoor);
+      cutawayDoors.push(hpcCaseDoor);
+      modHPC.add(createFlangeBolts(1.01, 0.74, 32, SOLID_START, SOLID_LEN, mats.boltSteel, 0.022));
+
+      // Variable Stator Vane (VSV) external actuator rings & bleed tubes around HPC casing
+      [-0.85, -0.52, -0.18, 0.16, 0.48].forEach((rx, idx) => {
+        const ringRad = 1.11 - idx * 0.03;
+        const arc = new THREE.TorusGeometry(ringRad, 0.022, 10, 40, SOLID_LEN);
+        arc.rotateY(Math.PI / 2);
+        // Align torus start angle cleanly to our SOLID_START arc
+        const ringMesh = new THREE.Mesh(arc, mats.titaniumBright);
+        ringMesh.position.x = rx;
+        ringMesh.rotation.x = SOLID_START + Math.PI;
+        modHPC.add(ringMesh);
+      });
+
+      // External stainless bleed-air & instrumentation conduits along HPC back/bottom
+      [0.85 * Math.PI, 1.15 * Math.PI, 1.45 * Math.PI].forEach((phi) => {
+        const pts = [
+          new THREE.Vector3(-0.95, -1.17 * Math.sin(phi), 1.17 * Math.cos(phi)),
+          new THREE.Vector3(-0.20, -1.09 * Math.sin(phi), 1.09 * Math.cos(phi)),
+          new THREE.Vector3(0.65, -1.04 * Math.sin(phi), 1.04 * Math.cos(phi)),
+          new THREE.Vector3(0.95, -1.18 * Math.sin(phi), 1.18 * Math.cos(phi))
+        ];
+        const pipeGeom = new THREE.TubeGeometry(new THREE.CatmullRomCurve3(pts), 24, 0.034, 10, false);
+        modHPC.add(new THREE.Mesh(pipeGeom, mats.fuelPipe));
+      });
+
+      // HPC Spinning Drum (-1.05 to +0.72) — narrowing annulus!
+      const hpcDrumPts = [
+        new THREE.Vector2(0.42, -1.06),
+        new THREE.Vector2(0.71, -1.02),
+        new THREE.Vector2(0.76, -0.15),
+        new THREE.Vector2(0.72, 0.72),
+        new THREE.Vector2(0.42, 0.72)
+      ];
+      const hpcDrumGeom = new THREE.LatheGeometry(hpcDrumPts, 40);
+      hpcDrumGeom.rotateZ(-Math.PI / 2);
+      hpcRotor.add(new THREE.Mesh(hpcDrumGeom, mats.titaniumDark));
+
+      // 6 HPC Rotor & Stator Stages (notice counter-rotating twist for N2 spool!)
+      const hpcCount = 6;
+      for (let s = 0; s < hpcCount; s++) {
+        const f = s / (hpcCount - 1);
+        const ax = -0.94 + f * 1.50;
+        const rHub = 0.72 + Math.sin(f * Math.PI) * 0.04;
+        const rTip = 0.92 - f * 0.10;
+        const chord = 0.135 - f * 0.042;
+        const bladesN = 38 + s * 4;
+
+        // N2 counter-rotates (-rotation.x), so rotor pitch flips (+twist) to pump air toward +X!
+        const bGeom = createAirfoilBladeGeometry({
+          rHub: rHub - 0.02, rTip,
+          rootChord: chord, tipChord: chord * 0.88,
+          rootTwist: 0.72, tipTwist: 0.50,
+          camber: -0.11, thickness: 0.11, spanSegs: 5, chordSegs: 6
+        });
+        hpcRotor.add(createBladeRing(bGeom, mats.hpcBlade, bladesN, ax, s * 0.17));
+
+        const sGeom = createAirfoilBladeGeometry({
+          rHub, rTip: rTip + 0.01,
+          rootChord: chord * 0.82, tipChord: chord * 0.82,
+          rootTwist: -0.52, tipTwist: -0.38,
+          camber: 0.10, thickness: 0.10, spanSegs: 4, chordSegs: 6
+        });
+        modHPC.add(createCutawayBladeRing(sGeom, mats.statorVane, bladesN + 4, ax + 0.135, SOLID_START, SOLID_LEN));
+      }
+      n2Rotors.push(hpcRotor);
+
+      registerInspect(modHPC, {
+        tag: 'STATION 3 · N2 COMPRESSOR',
+        name: '6-Stage High-Pressure Compressor (HPC)',
+        meta: 'Counter-rotates at up to 12,500 RPM, squeezing core air to a 42:1 overall pressure ratio and heating it to ~650°C.',
+        stageIdx: 3
+      });
+      registerModeTargets(modHPC, { isOuter: false, xrayFade: false });
+      registerModeTargets(hpcCaseSolid, { isOuter: false, xrayFade: true });
+      registerModeTargets(hpcCaseDoor, { isOuter: false, xrayFade: true });
+
+      // =======================================================================
+      // MODULE 5: DIFFUSER, 18 FUEL INJECTORS & ANNULAR COMBUSTOR (+0.76..+2.28)
+      // =======================================================================
+      const modCombustor = makeModule('Combustor', 1.15);
+
+      // Outer pressure vessel casing around combustor
+      const combCaseProfile = [
+        [1.18, 2.28], [1.26, 1.55], [1.14, 0.92], [0.98, 0.76],
+        [0.86, 0.76], [1.02, 0.96], [1.14, 1.55], [1.06, 2.28], [1.18, 2.28]
+      ];
+      const combCaseSolid = createCutawayShellGroup(combCaseProfile, {
+        segments: 64, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.coreCase, capMaterial: mats.cutEdgeAccent
+      });
+      const combCaseDoor = createCutawayShellGroup(combCaseProfile, {
+        segments: 36, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.coreCase, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      modCombustor.add(combCaseSolid, combCaseDoor);
+      cutawayDoors.push(combCaseDoor);
+      modCombustor.add(createFlangeBolts(1.20, 2.26, 36, SOLID_START, SOLID_LEN, mats.boltSteel, 0.022));
+
+      // Perforated Inconel Outer & Inner Flame Tube Liners (Cutaway!)
+      const outerLinerProf = [
+        [1.00, 2.24], [1.08, 1.75], [1.08, 1.24], [0.98, 1.06],
+        [0.95, 1.06], [1.04, 1.25], [1.04, 1.75], [0.96, 2.24], [1.00, 2.24]
+      ];
+      const innerLinerProf = [
+        [0.64, 2.24], [0.58, 1.75], [0.58, 1.24], [0.68, 1.06],
+        [0.65, 1.06], [0.54, 1.25], [0.54, 1.75], [0.60, 2.24], [0.64, 2.24]
+      ];
+      modCombustor.add(
+        createCutawayShellGroup(outerLinerProf, {
+          segments: 56, phiStart: SOLID_START, phiLength: SOLID_LEN,
+          shellMaterial: mats.combustorLiner, capMaterial: mats.cutEdgeAccent
+        }),
+        createCutawayShellGroup(innerLinerProf, {
+          segments: 56, phiStart: SOLID_START, phiLength: SOLID_LEN,
+          shellMaterial: mats.combustorLiner, capMaterial: mats.cutEdgeSteel
+        })
+      );
+
+      // Gleaming Circular Fuel Manifold Ring + 18 Fuel Spray Nozzles / Swirlers!
+      const manifoldTorus = new THREE.TorusGeometry(1.22, 0.036, 12, 64);
+      manifoldTorus.rotateY(Math.PI / 2);
+      const manifoldMesh = new THREE.Mesh(manifoldTorus, mats.fuelPipe);
+      manifoldMesh.position.x = 0.94;
+      modCombustor.add(manifoldMesh);
+
+      const numNozzles = 18;
+      for (let i = 0; i < numNozzles; i++) {
+        const phi = (i / numNozzles) * Math.PI * 2;
+        const sinP = Math.sin(phi);
+        const cosP = Math.cos(phi);
+        // Curved fuel feed stalk from manifold -> swirler nozzle at r=0.82, x=1.08
+        const stalkPts = [
+          new THREE.Vector3(0.94, -1.22 * sinP, 1.22 * cosP),
+          new THREE.Vector3(0.96, -1.04 * sinP, 1.04 * cosP),
+          new THREE.Vector3(1.04, -0.83 * sinP, 0.83 * cosP),
+          new THREE.Vector3(1.13, -0.82 * sinP, 0.82 * cosP)
+        ];
+        const stalk = new THREE.Mesh(
+          new THREE.TubeGeometry(new THREE.CatmullRomCurve3(stalkPts), 12, 0.022, 8, false),
+          mats.fuelPipe
+        );
+        modCombustor.add(stalk);
+
+        // Glowing atomizing swirler cup
+        const cup = new THREE.Mesh(
+          new THREE.CylinderGeometry(0.055, 0.075, 0.11, 14).rotateZ(-Math.PI / 2),
+          mats.titaniumBright
+        );
+        cup.position.set(1.12, -0.82 * sinP, 0.82 * cosP);
+        modCombustor.add(cup);
+      }
+
+      // VOLUMETRIC-FEEL ANNULAR COMBUSTION FLAME LAYERS (2 sculpted translucent sheets!)
+      const flameLayersGroup = new THREE.Group();
+      flameLayersGroup.userData.isEffect = true;
+      [0.74, 0.87].forEach((rad, idx) => {
+        const flamePts = [];
+        for (let k = 0; k <= 14; k++) {
+          const t = k / 14;
+          const ax = 1.12 + t * 1.12;
+          const bulge = Math.sin(t * Math.PI) * (idx === 1 ? 0.055 : 0.03);
+          flamePts.push(new THREE.Vector2(rad + bulge, ax));
+        }
+        const fGeom = new THREE.LatheGeometry(flamePts, 64);
+        fGeom.rotateZ(-Math.PI / 2);
+        const fMesh = new THREE.Mesh(fGeom, flameMat);
+        fMesh.userData.isEffect = true;
+        flameLayersGroup.add(fMesh);
+      });
+      modCombustor.add(flameLayersGroup);
+
+      // Flickering dynamic firelight inside the annular chamber (balanced so metal gleams without whiteout!)
+      const fireLight1 = new THREE.PointLight(0xff6b1a, 5.5, 6.5, 1.8);
+      fireLight1.position.set(1.62, 0.45, 0.85);
+      const fireLight2 = new THREE.PointLight(0xff9430, 4.0, 5.5, 1.9);
+      fireLight2.position.set(1.62, -0.55, -0.75);
+      modCombustor.add(fireLight1, fireLight2);
+
+      registerInspect(modCombustor, {
+        tag: 'STATION 4 · COMBUSTOR',
+        name: 'Annular Combustor & 18 Fuel Swirlers',
+        meta: 'Atomized Jet-A fuel burns continuously inside effusion-cooled Inconel liners, peaking above 1,700°C at near-constant pressure.',
+        stageIdx: 4
+      });
+      registerModeTargets(modCombustor, { isOuter: false, xrayFade: false });
+      registerModeTargets(combCaseSolid, { isOuter: false, xrayFade: true });
+      registerModeTargets(combCaseDoor, { isOuter: false, xrayFade: true });
+
+      // =======================================================================
+      // MODULE 6: HIGH-PRESSURE TURBINE (HPT — 2 STAGES, N2 SPOOL, THERMAL GLOW)
+      // =======================================================================
+      const modHPT = makeModule('HPT', 2.02);
+      const hptRotor = new THREE.Group();
+      modHPT.add(hptRotor);
+
+      // Outer HPT shroud case (+2.28 to +2.92)
+      const hptCaseProf = [
+        [1.19, 2.92], [1.18, 2.28], [1.02, 2.28], [1.04, 2.92], [1.19, 2.92]
+      ];
+      const hptCaseSolid = createCutawayShellGroup(hptCaseProf, {
+        segments: 56, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.coreCase, capMaterial: mats.cutEdgeAccent
+      });
+      const hptCaseDoor = createCutawayShellGroup(hptCaseProf, {
+        segments: 32, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.coreCase, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      modHPT.add(hptCaseSolid, hptCaseDoor);
+      cutawayDoors.push(hptCaseDoor);
+
+      // HPT Disk Drum coupled to N2 outer shaft
+      const hptDrum = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.64, 0.65, 0.56, 36).rotateZ(-Math.PI / 2),
+        mats.hptBlade
+      );
+      hptDrum.position.x = 2.60;
+      hptRotor.add(hptDrum);
+
+      // 2 HPT Stages (Nozzle Guide Vanes + Single-Crystal Superalloy Rotor Blades)
+      [
+        { ngvX: 2.34, rotX: 2.50, rHub: 0.64, rTip: 0.99, count: 44 },
+        { ngvX: 2.66, rotX: 2.81, rHub: 0.62, rTip: 1.03, count: 46 }
+      ].forEach((st) => {
+        const ngvGeom = createAirfoilBladeGeometry({
+          rHub: st.rHub, rTip: st.rTip + 0.01,
+          rootChord: 0.13, tipChord: 0.14,
+          rootTwist: 0.64, tipTwist: 0.52,
+          camber: -0.14, thickness: 0.13, spanSegs: 5, chordSegs: 6
+        });
+        modHPT.add(createCutawayBladeRing(ngvGeom, mats.hptBlade, st.count - 4, st.ngvX, SOLID_START, SOLID_LEN));
+
+        const rotGeom = createAirfoilBladeGeometry({
+          rHub: st.rHub - 0.02, rTip: st.rTip,
+          rootChord: 0.135, tipChord: 0.12,
+          rootTwist: -0.62, tipTwist: -0.45,
+          camber: 0.15, thickness: 0.12, spanSegs: 6, chordSegs: 8
+        });
+        hptRotor.add(createBladeRing(rotGeom, mats.hptBlade, st.count, st.rotX));
+      });
+      n2Rotors.push(hptRotor);
+
+      registerInspect(modHPT, {
+        tag: 'STATION 4.5 · N2 TURBINE',
+        name: '2-Stage High-Pressure Turbine (HPT)',
+        meta: 'Film-cooled single-crystal nickel superalloy blades operate above their melting point, extracting ~60 MW to spin the HPC.',
+        stageIdx: 5
+      });
+      registerModeTargets(modHPT, { isOuter: false, xrayFade: false });
+      registerModeTargets(hptCaseSolid, { isOuter: false, xrayFade: true });
+      registerModeTargets(hptCaseDoor, { isOuter: false, xrayFade: true });
+
+      // =======================================================================
+      // MODULE 7: LOW-PRESSURE TURBINE (LPT — 4 EXPANDING STAGES, N1 SPOOL)
+      // =======================================================================
+      const modLPT = makeModule('LPT', 2.88);
+      const lptRotor = new THREE.Group();
+      modLPT.add(lptRotor);
+
+      // Expanding outer LPT casing (+2.92 to +4.32)
+      const lptCaseProf = [
+        [1.48, 4.32], [1.38, 3.65], [1.19, 2.92],
+        [1.04, 2.92], [1.22, 3.65], [1.34, 4.32], [1.48, 4.32]
+      ];
+      const lptCaseSolid = createCutawayShellGroup(lptCaseProf, {
+        segments: 60, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.coreCase, capMaterial: mats.cutEdgeAccent
+      });
+      const lptCaseDoor = createCutawayShellGroup(lptCaseProf, {
+        segments: 34, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.coreCase, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      modLPT.add(lptCaseSolid, lptCaseDoor);
+      cutawayDoors.push(lptCaseDoor);
+      modLPT.add(createFlangeBolts(1.49, 4.28, 38, SOLID_START, SOLID_LEN, mats.boltSteel, 0.025));
+
+      // Expanding LPT rotor drum linked to inner N1 shaft
+      const lptDrum = new THREE.Mesh(
+        new THREE.CylinderGeometry(0.49, 0.59, 1.32, 36).rotateZ(-Math.PI / 2),
+        mats.titaniumDark
+      );
+      lptDrum.position.x = 3.62;
+      lptRotor.add(lptDrum);
+
+      // 4 LPT Stages (blades grow progressively taller as expanding gas extracts energy to drive the front fan!)
+      for (let s = 0; s < 4; s++) {
+        const f = s / 3;
+        const axStator = 3.04 + f * 0.96;
+        const axRotor  = axStator + 0.16;
+        const rHub = 0.58 - f * 0.09;
+        const rTip = 1.07 + f * 0.25;
+        const count = 46 + s * 4;
+
+        const sGeom = createAirfoilBladeGeometry({
+          rHub, rTip: rTip + 0.01,
+          rootChord: 0.13, tipChord: 0.14,
+          rootTwist: -0.58, tipTwist: -0.44,
+          camber: 0.13, thickness: 0.11, spanSegs: 5, chordSegs: 6
+        });
+        modLPT.add(createCutawayBladeRing(sGeom, mats.statorVane, count, axStator, SOLID_START, SOLID_LEN));
+
+        const rGeom = createAirfoilBladeGeometry({
+          rHub: rHub - 0.02, rTip,
+          rootChord: 0.14, tipChord: 0.125,
+          rootTwist: 0.62, tipTwist: 0.36,
+          camber: -0.14, thickness: 0.10, spanSegs: 7, chordSegs: 8
+        });
+        lptRotor.add(createBladeRing(rGeom, mats.lptBlade, count, axRotor, s * 0.15));
+      }
+      n1Rotors.push(lptRotor);
+
+      registerInspect(modLPT, {
+        tag: 'STATION 5 · N1 TURBINE',
+        name: '4-Stage Low-Pressure Turbine (LPT)',
+        meta: 'Expanding gas turns these progressively taller blades, driving the long inner N1 shaft forward to spin the giant front fan.',
+        stageIdx: 5
+      });
+      registerModeTargets(modLPT, { isOuter: false, xrayFade: false });
+      registerModeTargets(lptCaseSolid, { isOuter: false, xrayFade: true });
+      registerModeTargets(lptCaseDoor, { isOuter: false, xrayFade: true });
+
+      // =======================================================================
+      // MODULE 8: CORE EXHAUST NOZZLE, CENTER PLUG & MACH SHOCK JET PLUME
+      // =======================================================================
+      const modExhaust = makeModule('Exhaust', 3.78);
+
+      // Converging Heat-Blued Inconel Core Nozzle (+4.32 to +5.25)
+      const nozzleProf = [
+        [1.06, 5.25], [1.28, 4.82], [1.46, 4.32],
+        [1.34, 4.32], [1.18, 4.82], [0.99, 5.25], [1.06, 5.25]
+      ];
+      const nozzleSolid = createCutawayShellGroup(nozzleProf, {
+        segments: 60, phiStart: SOLID_START, phiLength: SOLID_LEN,
+        shellMaterial: mats.exhaustInconel, capMaterial: mats.cutEdgeAccent
+      });
+      const nozzleDoor = createCutawayShellGroup(nozzleProf, {
+        segments: 34, phiStart: DOOR_START, phiLength: DOOR_LEN,
+        shellMaterial: mats.exhaustInconel, capMaterial: mats.cutEdgeSteel, addCaps: false
+      });
+      modExhaust.add(nozzleSolid, nozzleDoor);
+      cutawayDoors.push(nozzleDoor);
+
+      // Center Exhaust Plug Cone (+4.28 to +6.18) with structural exhaust struts
+      const plugPts = [];
+      for (let i = 0; i <= 18; i++) {
+        const t = i / 18;
+        const ax = 4.28 + t * 1.90;
+        const r = 0.50 * Math.pow(1 - t, 0.82);
+        plugPts.push(new THREE.Vector2(Math.max(0.006, r), ax));
+      }
+      const plugGeom = new THREE.LatheGeometry(plugPts, 44);
+      plugGeom.rotateZ(-Math.PI / 2);
+      modExhaust.add(new THREE.Mesh(plugGeom, mats.exhaustInconel));
+
+      // Radial exhaust frame struts holding center plug
+      for (let i = 0; i < 8; i++) {
+        const phi = (i / 8) * Math.PI * 2;
+        const strut = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.78, 0.05), mats.exhaustInconel);
+        strut.position.set(4.52, -0.84 * Math.sin(phi), 0.84 * Math.cos(phi));
+        strut.rotation.x = phi + Math.PI / 2;
+        modExhaust.add(strut);
+      }
+
+      // VOLUMETRIC CORE JET PLUME & MACH SHOCK DIAMONDS (+5.0 to +10.2)
+      const plumeGroup = new THREE.Group();
+      plumeGroup.userData.isEffect = true;
+      modExhaust.add(plumeGroup);
+
+      // Core hot jet cone
+      const corePlumePts = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
+        const ax = 5.05 + t * 5.2;
+        const r = 0.94 * (1 - 0.58 * t) + 0.08 * Math.sin(t * Math.PI * 4.0) * (1 - t);
+        corePlumePts.push(new THREE.Vector2(r, ax));
+      }
+      const corePlumeGeom = new THREE.LatheGeometry(corePlumePts, 44);
+      corePlumeGeom.rotateZ(-Math.PI / 2);
+      const corePlumeMesh = new THREE.Mesh(corePlumeGeom, corePlumeMat);
+      corePlumeMesh.userData.isEffect = true;
+      plumeGroup.add(corePlumeMesh);
+
+      // Inner incandescent shock-diamond core filament
+      const innerPlumePts = [];
+      for (let i = 0; i <= 16; i++) {
+        const t = i / 16;
+        innerPlumePts.push(new THREE.Vector2(0.48 * (1 - 0.65 * t), 5.15 + t * 4.4));
+      }
+      const innerPlumeGeom = new THREE.LatheGeometry(innerPlumePts, 32);
+      innerPlumeGeom.rotateZ(-Math.PI / 2);
+      const innerPlumeMesh = new THREE.Mesh(innerPlumeGeom, corePlumeMat);
+      innerPlumeMesh.userData.isEffect = true;
+      plumeGroup.add(innerPlumeMesh);
+
+      // Outer cool bypass sheath plume (+2.85 to +8.2)
+      const bpPlumePts = [];
+      for (let i = 0; i <= 14; i++) {
+        const t = i / 14;
+        bpPlumePts.push(new THREE.Vector2(1.70 - 0.36 * t, 2.85 + t * 5.4));
+      }
+      const bpPlumeGeom = new THREE.LatheGeometry(bpPlumePts, 44);
+      bpPlumeGeom.rotateZ(-Math.PI / 2);
+      const bpPlumeMesh = new THREE.Mesh(bpPlumeGeom, bypassPlumeMat);
+      bpPlumeMesh.userData.isEffect = true;
+      plumeGroup.add(bpPlumeMesh);
+
+      registerInspect(modExhaust, {
+        tag: 'STATION 8–9 · EXHAUST',
+        name: 'Converging Nozzle, Exhaust Plug & Jet Plume',
+        meta: 'Accelerates hot core gas into a high-velocity jet while the cooler bypass sheath wraps it to cut acoustic noise.',
+        stageIdx: 6
+      });
+      registerModeTargets(modExhaust, { isOuter: false, xrayFade: false });
+      registerModeTargets(nozzleSolid, { isOuter: false, xrayFade: true });
+      registerModeTargets(nozzleDoor, { isOuter: false, xrayFade: true });
+
+      // =======================================================================
+      // DASHED CAD ALIGNMENT LINES (Visible during Exploded Axial View!)
+      // =======================================================================
+      const guideGroup = new THREE.Group();
+      const guideMat = new THREE.LineDashedMaterial({
+        color: 0x38d6ff, dashSize: 0.18, gapSize: 0.14, transparent: true, opacity: 0.0
+      });
+      [
+        [new THREE.Vector3(-8.2, 0, 0), new THREE.Vector3(10.5, 0, 0)],
+        [new THREE.Vector3(-8.0, 2.25, 0), new THREE.Vector3(4.5, 2.25, 0)],
+        [new THREE.Vector3(-8.0, -2.25, 0), new THREE.Vector3(4.5, -2.25, 0)]
+      ].forEach(([a, b]) => {
+        const g = new THREE.BufferGeometry().setFromPoints([a, b]);
+        const l = new THREE.Line(g, guideMat);
+        l.computeLineDistances();
+        guideGroup.add(l);
+      });
+      root.add(guideGroup);
+
+      // Mode switching API
+      let currentRenderMode = 'cutaway';
+      function applyRenderMode(mode) {
+        currentRenderMode = mode;
+        thermalTaggedMeshes.forEach(({ mesh, isOuter }) => {
+          if (mode === 'thermal') {
+            mesh.material = isOuter ? thermalOuterMat : thermalCoreMat;
+          } else {
+            mesh.material = mesh.userData.origMaterial;
+          }
+        });
+        if (mode === 'xray') {
+          outerCasingsForXray.forEach((mesh) => {
+            mesh.material = xrayShellMat;
+          });
+        }
+      }
+
+      return {
+        root,
+        mats,
+        n1Rotors,
+        n2Rotors,
+        explodeModules,
+        cutawayDoors,
+        translatingCowlGroup,
+        blockerDoors,
+        flameMat,
+        corePlumeMat,
+        bypassPlumeMat,
+        thermalCoreMat,
+        thermalOuterMat,
+        xrayShellMat,
+        fireLight1,
+        fireLight2,
+        plumeGroup,
+        guideMat,
+        inspectables,
+        applyRenderMode,
+        getRenderMode: () => currentRenderMode
+      };
+    }
+
+    // =========================================================================
+    // 5. DUAL-STREAM 3D CFD AIRFLOW STREAK SYSTEM (BYPASS + CORE + REVERSER)
+    // =========================================================================
+
+    class AirflowSystem {
+      constructor(scene) {
+        this.count = 960;
+        this.bypassCount = 540; // Sleek razor-thin CFD flow ribbons for crisp readability
+        this.visible = true;
+
+        // Sleek tapered aerodynamic diamond streak geometry along +X
+        const geo = new THREE.OctahedronGeometry(1, 0);
+        geo.scale(1.0, 0.10, 0.10);
+
+        const mat = new THREE.MeshBasicMaterial({
+          color: 0xffffff,
+          transparent: true,
+          opacity: 0.62,
+          blending: THREE.AdditiveBlending,
+          depthWrite: false
+        });
+
+        this.mesh = new THREE.InstancedMesh(geo, mat, this.count);
+        this.mesh.instanceMatrix.setUsage(THREE.DynamicDrawUsage);
+        this.mesh.frustumCulled = false;
+        scene.add(this.mesh);
+
+        this.particles = [];
+        const tmpColor = new THREE.Color();
+
+        for (let i = 0; i < this.count; i++) {
+          const isBypass = i < this.bypassCount;
+          this.particles.push({
+            isBypass,
+            // Axial progress u in [0, 1]
+            u: Math.random(),
+            angle: Math.random() * Math.PI * 2,
+            radialFrac: 0.15 + Math.random() * 0.78,
+            speedMul: 0.82 + Math.random() * 0.36,
+            turbPhase: Math.random() * Math.PI * 2,
+            reverserExit: 0 // tracks deflected trajectory when REV is active
+          });
+          this.mesh.setColorAt(i, tmpColor.setRGB(0.2, 0.8, 1.0));
+        }
+        this.mesh.instanceColor.needsUpdate = true;
+
+        this._dummy = new THREE.Object3D();
+        this._pos = new THREE.Vector3();
+        this._prevPos = new THREE.Vector3();
+        this._dir = new THREE.Vector3();
+        this._up = new THREE.Vector3(1, 0, 0);
+        this._col = new THREE.Color();
+      }
+
+      // Compute radial bounds & swirl for either Bypass or Core stream at normalized station u
+      samplePath(p, u, throttle, reverserAmt, explodeAmt, outVec) {
+        // Axial domain: -7.2 (upstream intake suction) to +9.2 (downstream exhaust)
+        const explodeScale = 1 + explodeAmt * 0.32;
+
+        if (p.isBypass) {
+          // Check if Thrust Reverser is active and particle reaches cascade zone (x ~ -0.35..+0.55)
+          const rawX = -7.2 + u * 16.2;
+          if (reverserAmt > 0.15 && rawX > -0.35) {
+            // Deflect outward and FORWARD (-X) through the open cascade louvers!
+            const tRev = Math.min((rawX + 0.35) / 5.2, 1.0);
+            const xNormal = rawX;
+            const rNormal = 1.18 + p.radialFrac * 0.82 - Math.max(0, (rawX - 1.5) * 0.05);
+
+            // Reversed trajectory: shoots radially out from r=2.05 and forward toward -X!
+            const xRev = 0.25 - tRev * 4.8 * reverserAmt;
+            const rRev = 2.02 + tRev * (3.1 + p.radialFrac * 1.4) * reverserAmt;
+
+            const x = THREE.MathUtils.lerp(xNormal, xRev, reverserAmt);
+            const r = THREE.MathUtils.lerp(rNormal, rRev, reverserAmt);
+            const ang = p.angle + tRev * 0.35;
+            outVec.set(x * explodeScale, -r * Math.sin(ang), r * Math.cos(ang));
+            return;
+          }
+
+          const x = rawX;
+          let rMin = 0.65;
+          let rMax = 2.04;
+          if (x < -4.2) {
+            // Smooth suction contraction from free-stream into intake lip
+            const k = Math.min(1, (-4.2 - x) / 3.0);
+            rMin = 0.65 + k * 0.35;
+            rMax = 2.05 + k * 0.72;
+          } else if (x > -2.6 && x < 2.85) {
+            // Outer bypass duct between core splitter and outer cowling
+            const f = (x + 2.6) / 5.45;
+            rMin = 1.18 + (0.04 * Math.sin(f * Math.PI));
+            rMax = 2.06 - f * 0.36;
+          } else if (x >= 2.85) {
+            // Mixing shear sheath outside core exhaust
+            const f = (x - 2.85) / 6.2;
+            rMin = 1.15 - f * 0.12;
+            rMax = 1.70 + f * 0.32;
+          }
+          const r = rMin + p.radialFrac * (rMax - rMin);
+          // Slight fan swirl between fan (-3.2) and OGVs (-1.8), then straightened cleanly!
+          let swirl = 0;
+          if (x > -3.3 && x < -1.7) {
+            swirl = ((x + 3.3) / 1.6) * 0.55;
+          } else if (x >= -1.7) {
+            swirl = 0.55;
+          }
+          const ang = p.angle + swirl;
+          outVec.set(x * explodeScale, -r * Math.sin(ang), r * Math.cos(ang));
+        } else {
+          // CORE ENGINE STREAM (Suck -> LPC -> HPC -> Combustor -> HPT -> LPT -> Exhaust)
+          const x = -6.8 + u * 16.4;
+          let rMin = 0.42;
+          let rMax = 0.96;
+          let swirl = 0;
+
+          if (x < -3.8) {
+            const k = Math.min(1, (-3.8 - x) / 3.0);
+            rMin = 0.15 + k * 0.12;
+            rMax = 0.85 + k * 0.42;
+          } else if (x < -1.4) {
+            // LPC narrowing
+            const f = (x + 3.8) / 2.4;
+            rMin = 0.68 + f * 0.08;
+            rMax = 1.03 - f * 0.09;
+            swirl = f * 1.1;
+          } else if (x < 0.85) {
+            // HPC intense compression annulus!
+            const f = (x + 1.4) / 2.25;
+            rMin = 0.74;
+            rMax = 0.92 - f * 0.10;
+            swirl = 1.1 - f * 2.4; // counter-rotating N2 swirl!
+          } else if (x < 2.28) {
+            // Combustor turbulent expansion zone
+            const f = (x - 0.85) / 1.43;
+            const wave = Math.sin(f * Math.PI * 3 + p.turbPhase) * 0.08;
+            rMin = 0.62 + wave;
+            rMax = 1.02 + wave;
+            swirl = -1.3 + f * 1.8;
+          } else if (x < 4.35) {
+            // HPT -> LPT radial expansion!
+            const f = (x - 2.28) / 2.07;
+            rMin = 0.62 - f * 0.12;
+            rMax = 1.00 + f * 0.34;
+            swirl = 0.5 + f * 1.4;
+          } else {
+            // High-velocity core jet exhaust
+            const f = (x - 4.35) / 5.25;
+            rMin = Math.max(0.05, 0.48 * (1 - f * 1.4));
+            rMax = 1.04 * (1 - f * 0.25);
+            swirl = 1.9 + f * 0.6;
+          }
+
+          const r = rMin + p.radialFrac * (rMax - rMin);
+          const ang = p.angle + swirl;
+          outVec.set(x * explodeScale, -r * Math.sin(ang), r * Math.cos(ang));
+        }
+      }
+
+      update(dt, time, throttle, reverserAmt, explodeAmt) {
+        this.mesh.visible = this.visible;
+        if (!this.visible) return;
+
+        const baseSpeed = 0.22 + throttle * 0.42;
+
+        for (let i = 0; i < this.count; i++) {
+          const p = this.particles[i];
+          // Local flow acceleration (faster after fan & dramatically faster after combustor!)
+          let accel = 1.0;
+          if (!p.isBypass) {
+            if (p.u > 0.50 && p.u < 0.62) accel = 0.72; // Diffuser/Combustor slows briefly to hold flame
+            else if (p.u >= 0.62) accel = 1.75;         // Explosive hot gas acceleration through turbine & exhaust!
+          } else {
+            if (p.u > 0.28) accel = 1.28;               // Fan accelerates bypass mass flow!
+          }
+
+          p.u += dt * baseSpeed * p.speedMul * accel;
+          if (p.u >= 1.0) {
+            p.u -= 1.0;
+            p.angle = Math.random() * Math.PI * 2;
+          }
+
+          this.samplePath(p, Math.max(0, p.u - 0.012), throttle, reverserAmt, explodeAmt, this._prevPos);
+          this.samplePath(p, p.u, throttle, reverserAmt, explodeAmt, this._pos);
+          this._dir.subVectors(this._pos, this._prevPos);
+          const len = this._dir.length();
+          if (len > 0.0001) this._dir.divideScalar(len);
+          else this._dir.set(1, 0, 0);
+
+          this._dummy.position.copy(this._pos);
+          this._dummy.quaternion.setFromUnitVectors(this._up, this._dir);
+
+          // Fade smoothly at intake entry and far exhaust tail
+          const edgeFade = Math.sin(Math.min(1, p.u / 0.08) * Math.PI * 0.5) *
+                           Math.sin(Math.min(1, (1 - p.u) / 0.12) * Math.PI * 0.5);
+          const streakLen = (0.16 + len * 1.25) * (0.68 + throttle * 0.48) * edgeFade;
+          const streakRad = (p.isBypass ? 0.062 : 0.072) * edgeFade;
+          this._dummy.scale.set(streakLen, streakRad, streakRad);
+          this._dummy.updateMatrix();
+          this.mesh.setMatrixAt(i, this._dummy.matrix);
+
+          // Physically accurate thermodynamic color ramp (vivid saturation, zero whiteout glare!)
+          if (p.isBypass) {
+            if (reverserAmt > 0.2 && p.u > 0.42) {
+              this._col.setRGB(0.28, 0.82, 0.98);
+            } else {
+              const boost = p.u > 0.25 ? 0.88 : 0.58;
+              this._col.setRGB(0.10 * boost, 0.62 * boost, 0.96 * boost);
+            }
+          } else {
+            // Core thermodynamic cycle: Cool Blue -> Compression Amber -> Gold Flame -> Crimson Exhaust
+            const u = p.u;
+            if (u < 0.28) {
+              this._col.setRGB(0.14, 0.66, 0.96);
+            } else if (u < 0.49) {
+              const t = (u - 0.28) / 0.21;
+              this._col.setRGB(0.14 + t * 0.72, 0.66 - t * 0.14, 0.96 - t * 0.82);
+            } else if (u < 0.62) {
+              const t = (u - 0.49) / 0.13;
+              const flicker = 0.86 + 0.16 * Math.sin(time * 28 + p.turbPhase);
+              this._col.setRGB(0.95 * flicker, (0.54 + 0.22 * Math.sin(t * Math.PI)) * flicker, (0.14 + 0.14 * Math.sin(t * Math.PI)) * flicker);
+            } else {
+              const t = Math.min(1, (u - 0.62) / 0.38);
+              this._col.setRGB(0.92 - t * 0.28, 0.38 - t * 0.22, 0.08 - t * 0.06);
+            }
+          }
+          this.mesh.setColorAt(i, this._col);
+        }
+
+        this.mesh.instanceMatrix.needsUpdate = true;
+        this.mesh.instanceColor.needsUpdate = true;
+      }
+    }
+
+    // =========================================================================
+    // 6. PROCEDURAL WEB AUDIO JET ENGINE SYNTHESIZER (NO EXTERNAL FILES)
+    // =========================================================================
+
+    class JetAudioEngine {
+      constructor() {
+        this.ctx = null;
+        this.enabled = false;
+        this.nodes = null;
+      }
+
+      init() {
+        if (this.ctx) return;
+        const AudioCtx = window.AudioContext || window.webkitAudioContext;
+        this.ctx = new AudioCtx();
+
+        const master = this.ctx.createGain();
+        master.gain.setValueAtTime(0.0001, this.ctx.currentTime);
+
+        const comp = this.ctx.createDynamicsCompressor();
+        comp.threshold.value = -8;
+        comp.knee.value = 12;
+        comp.ratio.value = 6;
+        comp.attack.value = 0.005;
+        comp.release.value = 0.12;
+        master.connect(comp);
+        comp.connect(this.ctx.destination);
+
+        // Layer 1: N1 Wide-Chord Fan Buzzsaw / Spool Harmonics (audible on laptop speakers & headphones)
+        const fanOsc1 = this.ctx.createOscillator();
+        const fanOsc2 = this.ctx.createOscillator();
+        fanOsc1.type = 'sawtooth';
+        fanOsc2.type = 'triangle';
+        fanOsc1.frequency.value = 180;
+        fanOsc2.frequency.value = 270;
+
+        const fanFilter = this.ctx.createBiquadFilter();
+        fanFilter.type = 'bandpass';
+        fanFilter.frequency.value = 420;
+        fanFilter.Q.value = 1.6;
+
+        const fanGain = this.ctx.createGain();
+        fanGain.gain.value = 0.28;
+        fanOsc1.connect(fanFilter);
+        fanOsc2.connect(fanFilter);
+        fanFilter.connect(fanGain);
+        fanGain.connect(master);
+
+        // Layer 2: N2 High-Pressure Core Turbine Whistle
+        const coreOsc = this.ctx.createOscillator();
+        const coreOsc2 = this.ctx.createOscillator();
+        coreOsc.type = 'sine';
+        coreOsc2.type = 'triangle';
+        coreOsc.frequency.value = 1100;
+        coreOsc2.frequency.value = 2200;
+
+        const coreGain = this.ctx.createGain();
+        coreGain.gain.value = 0.09;
+        coreOsc.connect(coreGain);
+        coreOsc2.connect(coreGain);
+        coreGain.connect(master);
+
+        // Layer 3: Procedural Pink/Brown Noise for Broadband Jet Roar, Mid-Punch & Air Rush
+        const bufSize = this.ctx.sampleRate * 3;
+        const noiseBuf = this.ctx.createBuffer(1, bufSize, this.ctx.sampleRate);
+        const data = noiseBuf.getChannelData(0);
+        let b0 = 0, b1 = 0, b2 = 0;
+        for (let i = 0; i < bufSize; i++) {
+          const w = Math.random() * 2 - 1;
+          b0 = 0.996 * b0 + w * 0.035;
+          b1 = 0.980 * b1 + w * 0.045;
+          b2 = 0.935 * b2 + w * 0.075;
+          data[i] = Math.max(-1, Math.min(1, (b0 + b1 + b2 + w * 0.16) * 2.1));
+        }
+
+        const noiseSrc = this.ctx.createBufferSource();
+        noiseSrc.buffer = noiseBuf;
+        noiseSrc.loop = true;
+
+        // Low-mid combustor rumble (260–460 Hz so laptop speakers reproduce it cleanly!)
+        const rumbleFilter = this.ctx.createBiquadFilter();
+        rumbleFilter.type = 'lowpass';
+        rumbleFilter.frequency.value = 340;
+        const rumbleGain = this.ctx.createGain();
+        rumbleGain.gain.value = 0.65;
+
+        // Broadband jet exhaust whoosh & reverser roar (700–1800 Hz)
+        const rushFilter = this.ctx.createBiquadFilter();
+        rushFilter.type = 'bandpass';
+        rushFilter.frequency.value = 950;
+        rushFilter.Q.value = 0.65;
+        const rushGain = this.ctx.createGain();
+        rushGain.gain.value = 0.48;
+
+        noiseSrc.connect(rumbleFilter);
+        rumbleFilter.connect(rumbleGain);
+        rumbleGain.connect(master);
+
+        noiseSrc.connect(rushFilter);
+        rushFilter.connect(rushGain);
+        rushGain.connect(master);
+
+        fanOsc1.start();
+        fanOsc2.start();
+        coreOsc.start();
+        coreOsc2.start();
+        noiseSrc.start();
+
+        this.nodes = {
+          master, fanOsc1, fanOsc2, fanFilter, fanGain,
+          coreOsc, coreOsc2, coreGain, rumbleFilter, rumbleGain, rushFilter, rushGain
+        };
+      }
+
+      toggle() {
+        this.init();
+        this.enabled = !this.enabled;
+        const applyGain = () => {
+          if (!this.ctx || !this.nodes) return;
+          const now = this.ctx.currentTime;
+          this.nodes.master.gain.cancelScheduledValues(now);
+          this.nodes.master.gain.setValueAtTime(this.nodes.master.gain.value, now);
+          this.nodes.master.gain.linearRampToValueAtTime(this.enabled ? 0.82 : 0.0001, now + 0.18);
+        };
+        if (this.ctx.state !== 'running') {
+          this.ctx.resume().then(applyGain).catch(() => {});
+        } else {
+          applyGain();
+        }
+        return this.enabled;
+      }
+
+      update(n1Norm, n2Norm, reverserAmt, slowMoFactor) {
+        if (!this.enabled || !this.nodes || !this.ctx) return;
+        if (this.ctx.state !== 'running') return;
+        const now = this.ctx.currentTime;
+        const pitchScale = 0.55 + 0.45 * slowMoFactor;
+
+        // N1 iconic widebody fan buzzsaw moan -> climbing resonant whine
+        const fN1 = (88 + n1Norm * 225) * pitchScale;
+        this.nodes.fanOsc1.frequency.setTargetAtTime(fN1, now, 0.08);
+        this.nodes.fanOsc2.frequency.setTargetAtTime(fN1 * 1.502, now, 0.08);
+        this.nodes.fanFilter.frequency.setTargetAtTime(fN1 * 2.5, now, 0.08);
+        this.nodes.fanGain.gain.setTargetAtTime(0.16 + n1Norm * 0.24, now, 0.08);
+
+        // N2 high-frequency turbine core whistle
+        const fN2 = (640 + n2Norm * 1550) * pitchScale;
+        this.nodes.coreOsc.frequency.setTargetAtTime(fN2, now, 0.08);
+        this.nodes.coreOsc2.frequency.setTargetAtTime(fN2 * 1.998, now, 0.08);
+        this.nodes.coreGain.gain.setTargetAtTime(0.03 + n2Norm * 0.075, now, 0.08);
+
+        // Broadband exhaust roar + deep thrust reverser acoustic surge!
+        const revBoost = 1 + reverserAmt * 0.75;
+        this.nodes.rumbleFilter.frequency.setTargetAtTime((210 + n1Norm * 320 + reverserAmt * 220) * pitchScale, now, 0.08);
+        this.nodes.rumbleGain.gain.setTargetAtTime((0.34 + n1Norm * 0.55) * revBoost, now, 0.08);
+
+        this.nodes.rushFilter.frequency.setTargetAtTime((620 + n1Norm * 1150 - reverserAmt * 260) * pitchScale, now, 0.08);
+        this.nodes.rushGain.gain.setTargetAtTime((0.24 + n1Norm * 0.48) * revBoost, now, 0.08);
+      }
+    }
+
+    // =========================================================================
+    // 7. GUIDED 7-STAGE WALKTHROUGH DATA & LIVE BRAYTON THERMODYNAMICS
+    // =========================================================================
+
+    const STAGES = [
+      {
+        id: 0,
+        badge: 'STAGE 01 / 07',
+        phaseTag: 'ARCHITECTURE',
+        phaseClass: 'cool',
+        title: 'High-Bypass Turbofan',
+        subtitle: 'Two Concentric Spools · Two Air Streams',
+        body: 'A modern jet engine wraps a compact high-pressure gas turbine core inside a colossal ducted fan. For every 1 kg of air burned in the core, 9.2 kg bypasses around it — generating ~85% of total thrust with far lower noise and fuel burn.',
+        insight: 'Notice the two concentric shafts spinning in opposite directions: inner blue N1 drives the giant fan, while outer golden N2 spins the high-pressure core 5× faster.',
+        camPos: [-6.4, 3.0, 12.8],
+        camTarget: [-0.85, -0.1, 0.0],
+        pinPos: [0.0, 2.75, 0.0],
+        pinLabel: 'Overview',
+        stationIndex: 0,
+        metrics: (sim) => [
+          { label: 'BYPASS RATIO', val: '9.2 : 1', cls: 'cyan' },
+          { label: 'TOTAL THRUST', val: `${Math.round(sim.thrust)} kN`, cls: 'emerald' },
+          { label: 'PRESSURE RATIO', val: `${sim.opr.toFixed(1)} : 1`, cls: '' },
+          { label: 'AIR MASS FLOW', val: `${Math.round(420 + sim.n1 * 960)} kg/s`, cls: 'cyan' }
+        ]
+      },
+      {
+        id: 1,
+        badge: 'STAGE 02 / 07',
+        phaseTag: '01 · SUCK',
+        phaseClass: 'cool',
+        title: 'Intake & Wide-Chord Fan',
+        subtitle: 'Station 1–2 · Aerodynamic Capture & Acceleration',
+        body: 'Air enters the anti-iced chrome lip and strikes 22 twisted, S-swept carbon-titanium fan blades. Each blade twists steeply near the root and flattens toward the supersonic tip so the entire span accelerates air uniformly.',
+        insight: 'Look at the white spiral painted on the nose spinner — ground crews use it to instantly see whether the N1 fan is rotating in loud airport environments.',
+        camPos: [-9.2, 1.45, 5.4],
+        camTarget: [-3.9, 0.05, 0.0],
+        pinPos: [-3.8, -2.35, 0.2],
+        pinLabel: 'Intake & Fan',
+        stationIndex: 1,
+        metrics: (sim) => [
+          { label: 'FAN RPM (N1)', val: `${Math.round(sim.rpmN1).toLocaleString()}`, cls: 'cyan' },
+          { label: 'TIP SPEED', val: `${Math.round(145 + sim.n1 * 320)} m/s`, cls: '' },
+          { label: 'INLET TEMP', val: `${Math.round(15 + sim.n1 * 28)} °C`, cls: '' },
+          { label: 'FAN PRESSURE', val: `${(1.0 + sim.n1 * 0.65).toFixed(2)} bar`, cls: 'emerald' }
+        ]
+      },
+      {
+        id: 2,
+        badge: 'STAGE 03 / 07',
+        phaseTag: 'BYPASS FLOW',
+        phaseClass: 'cool',
+        title: 'Bypass Duct & Guide Vanes',
+        subtitle: 'Station 13 · The Quiet Thrust Multiplier',
+        body: 'Right behind the fan, a sharp circular splitter peels ~90% of incoming air into the cool outer bypass duct. Thirty-eight stationary Outlet Guide Vanes (OGVs) straighten the swirling fan wash into pure axial thrust.',
+        insight: 'Accelerating a massive volume of cool air slightly (F = ṁ·Δv) uses dramatically less kinetic energy than blasting a tiny jet at extreme speed — that is the secret of high-bypass efficiency.',
+        camPos: [-3.1, 2.4, 7.6],
+        camTarget: [-1.2, 0.5, 0.0],
+        pinPos: [-1.85, 2.28, 0.3],
+        pinLabel: 'Bypass & OGVs',
+        stationIndex: 1.6,
+        metrics: (sim) => [
+          { label: 'BYPASS SHARE', val: '85% Thrust', cls: 'cyan' },
+          { label: 'DUCT TEMP', val: `${Math.round(32 + sim.n1 * 36)} °C`, cls: '' },
+          { label: 'DUCT PRESSURE', val: `${(1.1 + sim.n1 * 0.58).toFixed(2)} bar`, cls: '' },
+          { label: 'EXIT VELOCITY', val: `${Math.round(115 + sim.n1 * 245)} m/s`, cls: 'emerald' }
+        ]
+      },
+      {
+        id: 3,
+        badge: 'STAGE 04 / 07',
+        phaseTag: '02 · SQUEEZE',
+        phaseClass: 'cool',
+        title: 'Multi-Stage Compressor',
+        subtitle: 'Station 2.5–3 · LPC (N1) → HPC (N2) Compression',
+        body: 'Core air enters a 3-stage Low-Pressure Booster (N1), then plunges into a counter-rotating 6-stage High-Pressure Compressor (N2). Notice the channel shrinking tightly as alternating rotors and stators squeeze air to over 40 atmospheres.',
+        insight: 'Compressing air this violently raises its temperature past 600°C purely through physics (adiabatic compression) — before a single drop of fuel is ever injected!',
+        camPos: [-1.15, 1.5, 5.5],
+        camTarget: [-0.55, 0.05, 0.0],
+        pinPos: [-0.25, -1.52, 0.35],
+        pinLabel: 'Compressors',
+        stationIndex: 3,
+        metrics: (sim) => [
+          { label: 'HPC RPM (N2)', val: `${Math.round(sim.rpmN2).toLocaleString()}`, cls: 'cyan' },
+          { label: 'EXIT PRESSURE', val: `${sim.opr.toFixed(1)} bar`, cls: 'emerald' },
+          { label: 'EXIT TEMP (T3)', val: `${Math.round(190 + sim.n2 * 470)} °C`, cls: 'hot' },
+          { label: 'AIR DENSITY', val: `${(4 + sim.n2 * 13.5).toFixed(1)} kg/m³`, cls: '' }
+        ]
+      },
+      {
+        id: 4,
+        badge: 'STAGE 05 / 07',
+        phaseTag: '03 · BANG',
+        phaseClass: 'hot',
+        title: 'Annular Combustor',
+        subtitle: 'Station 4 · Continuous High-Pressure Ignition',
+        body: 'Eighteen fuel nozzles atomize Jet-A kerosene into the 650°C pressurized torrent, sustaining a continuous ring of roaring fire inside perforated Inconel liners. Tiny cooling holes wrap the metal walls in a protective blanket of cooler air.',
+        insight: 'Try pushing the throttle lever to TOGA or switching to Thermal IR mode — peak flame cores exceed 1,700°C, hotter than the melting point of the metal surrounding them!',
+        camPos: [1.35, 1.55, 5.45],
+        camTarget: [1.35, 0.02, 0.0],
+        pinPos: [1.55, 1.68, 0.25],
+        pinLabel: 'Combustor',
+        stationIndex: 4,
+        metrics: (sim) => [
+          { label: 'FLAME TEMP (T4)', val: `${Math.round(sim.combTemp).toLocaleString()} °C`, cls: 'hot' },
+          { label: 'CHAMBER PRES', val: `${(sim.opr * 0.96).toFixed(1)} bar`, cls: '' },
+          { label: 'FUEL FLOW', val: `${sim.fuelFlow.toFixed(2)} kg/s`, cls: 'hot' },
+          { label: 'NOZZLES', val: '18 Swirlers', cls: 'cyan' }
+        ]
+      },
+      {
+        id: 5,
+        badge: 'STAGE 06 / 07',
+        phaseTag: '04 · EXTRACT',
+        phaseClass: 'hot',
+        title: 'High & Low Pressure Turbines',
+        subtitle: 'Station 4.5–5 · Closing the Self-Sustaining Loop',
+        body: 'Superheated gas slams first into the 2-stage High-Pressure Turbine (spinning the golden N2 shaft to drive the HPC), then expands across 4 progressively taller Low-Pressure Turbine stages (driving the blue inner N1 shaft forward to spin the giant fan!).',
+        insight: 'Single-crystal nickel HPT blades survive blistering thermal stress via microscopic internal cooling passages fed by bleed air straight from the compressor.',
+        camPos: [4.0, 1.65, 5.6],
+        camTarget: [3.05, 0.0, 0.0],
+        pinPos: [3.35, -1.68, 0.25],
+        pinLabel: 'HPT & LPT',
+        stationIndex: 5.2,
+        metrics: (sim) => [
+          { label: 'EGT (T5)', val: `${Math.round(sim.egt)} °C`, cls: 'hot' },
+          { label: 'SHAFT POWER', val: `${Math.round(14 + sim.n1 * 68)} MW`, cls: 'emerald' },
+          { label: 'HPT / LPT', val: '2 + 4 Stages', cls: '' },
+          { label: 'BLADE ALLOY', val: 'CMSX-4 Ni', cls: 'cyan' }
+        ]
+      },
+      {
+        id: 6,
+        badge: 'STAGE 07 / 07',
+        phaseTag: '05 · BLOW & REV',
+        phaseClass: 'hot',
+        title: 'Exhaust Nozzle & Reverser',
+        subtitle: 'Station 8–9 · Jet Propulsion & Landing Braking',
+        body: 'Remaining core energy accelerates through the converging nozzle into a high-speed exhaust plume wrapped by the cooler bypass sheath — slashing jet roar. On landing, click REV to slide the cowl aft and blast bypass air forward for braking!',
+        insight: 'Hit TOGA (100%) to ignite standing Mach shock diamonds in the core plume, then hit REV (or press R) to watch the translating cowl & blocker doors deploy live!',
+        camPos: [8.4, 2.35, 8.2],
+        camTarget: [3.4, 0.0, 0.0],
+        pinPos: [5.35, 1.68, 0.0],
+        pinLabel: 'Exhaust & Plume',
+        stationIndex: 6.5,
+        metrics: (sim) => [
+          { label: 'CORE JET VEL', val: `${Math.round(210 + sim.n1 * 430)} m/s`, cls: 'hot' },
+          { label: 'NET THRUST', val: `${sim.reverser > 0.4 ? '-' : ''}${Math.round(sim.reverser > 0.4 ? sim.thrust * 0.42 : sim.thrust)} kN`, cls: sim.reverser > 0.4 ? 'hot' : 'emerald' },
+          { label: 'REVERSER', val: sim.reverser > 0.5 ? 'DEPLOYED' : 'STOWED', cls: sim.reverser > 0.5 ? 'hot' : 'cyan' },
+          { label: 'CYCLE EFF', val: '41.8%', cls: 'emerald' }
+        ]
+      }
+    ];
+
+    // Live Brayton Axial Profile SVG Chart Renderer
+    const braytonSvg = document.getElementById('brayton-svg');
+    const STATION_LABELS = ['IN', 'FAN', 'LPC', 'HPC', 'COMB', 'HPT', 'LPT', 'EXH'];
+
+    function renderBraytonChart(sim, activeStageIdx) {
+      const W = 520, H = 82;
+      const padL = 24, padR = 14, padT = 10, padB = 18;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      // Normalized Temperature (0..1800°C) & Pressure (0..45 bar) across 8 stations
+      const n1 = sim.n1;
+      const n2 = sim.n2;
+      const temps = [
+        15,
+        24 + n1 * 32,
+        75 + n1 * 125,
+        195 + n2 * 455,
+        sim.combTemp,
+        sim.combTemp * 0.72,
+        sim.egt,
+        sim.egt * 0.84
+      ];
+      const press = [
+        1.0,
+        1.0 + n1 * 0.65,
+        1.5 + n1 * 1.9,
+        sim.opr,
+        sim.opr * 0.95,
+        sim.opr * 0.36,
+        1.5 + n1 * 1.1,
+        1.05
+      ];
+
+      const xAt = (i) => padL + (i / (STATION_LABELS.length - 1)) * plotW;
+      const yT = (t) => padT + plotH * (1 - Math.min(1, t / 1850));
+      const yP = (p) => padT + plotH * (1 - Math.min(1, p / 46));
+
+      const buildSmoothPath = (vals, yFn) => {
+        let d = `M ${xAt(0).toFixed(1)} ${yFn(vals[0]).toFixed(1)}`;
+        for (let i = 0; i < vals.length - 1; i++) {
+          const x0 = xAt(i), y0 = yFn(vals[i]);
+          const x1 = xAt(i + 1), y1 = yFn(vals[i + 1]);
+          const cx = (x0 + x1) * 0.5;
+          d += ` C ${cx.toFixed(1)} ${y0.toFixed(1)}, ${cx.toFixed(1)} ${y1.toFixed(1)}, ${x1.toFixed(1)} ${y1.toFixed(1)}`;
+        }
+        return d;
+      };
+
+      const pathT = buildSmoothPath(temps, yT);
+      const pathP = buildSmoothPath(press, yP);
+      const areaT = `${pathT} L ${xAt(7).toFixed(1)} ${(padT + plotH).toFixed(1)} L ${xAt(0).toFixed(1)} ${(padT + plotH).toFixed(1)} Z`;
+
+      // Highlight vertical cursor for current walkthrough stage
+      const stIdx = STAGES[activeStageIdx].stationIndex;
+      const hiX = padL + (stIdx / (STATION_LABELS.length - 1)) * plotW;
+
+      let gridLines = '';
+      for (let i = 0; i < STATION_LABELS.length; i++) {
+        const x = xAt(i).toFixed(1);
+        gridLines += `<line x1="${x}" y1="${padT}" x2="${x}" y2="${padT + plotH}" stroke="rgba(148,185,255,0.09)" stroke-width="1"/>`;
+        gridLines += `<text x="${x}" y="${H - 3}" text-anchor="middle" fill="rgba(152,174,200,0.68)" font-family="JetBrains Mono, monospace" font-size="8.5">${STATION_LABELS[i]}</text>`;
+      }
+
+      braytonSvg.innerHTML = `
+        <defs>
+          <linearGradient id="tempFill" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0%" stop-color="#ff6e2e" stop-opacity="0.34"/>
+            <stop offset="100%" stop-color="#ff6e2e" stop-opacity="0.0"/>
+          </linearGradient>
+        </defs>
+        ${gridLines}
+        <line x1="${hiX.toFixed(1)}" y1="${padT - 2}" x2="${hiX.toFixed(1)}" y2="${padT + plotH}" stroke="rgba(56,214,255,0.58)" stroke-width="1.5" stroke-dasharray="3 2"/>
+        <path d="${areaT}" fill="url(#tempFill)"/>
+        <path d="${pathP}" fill="none" stroke="#38d6ff" stroke-width="2" stroke-linecap="round"/>
+        <path d="${pathT}" fill="none" stroke="#ff7e38" stroke-width="2.2" stroke-linecap="round"/>
+        <circle cx="${xAt(4).toFixed(1)}" cy="${yT(temps[4]).toFixed(1)}" r="3.4" fill="#ffd26a" stroke="#ff5824" stroke-width="1.5"/>
+        <circle cx="${xAt(3).toFixed(1)}" cy="${yP(press[3]).toFixed(1)}" r="3.2" fill="#8ce8ff" stroke="#38d6ff" stroke-width="1.5"/>
+      `;
+    }
+
+    // =========================================================================
+    // 8. MAIN SCENE, POST-PROCESSING, INTERACTION & SIMULATION LOOP
+    // =========================================================================
+
+    const viewport = document.getElementById('viewport');
+    const renderer = new THREE.WebGLRenderer({ antialias: true, powerPreference: 'high-performance' });
+    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+    renderer.setSize(window.innerWidth, window.innerHeight);
+    renderer.toneMapping = THREE.ACESFilmicToneMapping;
+    renderer.toneMappingExposure = 1.12;
+    viewport.appendChild(renderer.domElement);
+
+    const scene = new THREE.Scene();
+    scene.background = new THREE.Color(0x050912);
+    scene.fog = new THREE.FogExp2(0x050912, 0.022);
+    scene.environment = createStudioEnvironment(renderer);
+
+    const camera = new THREE.PerspectiveCamera(40, window.innerWidth / window.innerHeight, 0.1, 140);
+    camera.position.set(-6.4, 3.0, 12.8);
+
+    const controls = new OrbitControls(camera, renderer.domElement);
+    controls.enableDamping = true;
+    controls.dampingFactor = 0.065;
+    controls.minDistance = 2.6;
+    controls.maxDistance = 30;
+    controls.maxPolarAngle = Math.PI * 0.86;
+    controls.target.set(-0.85, -0.1, 0.0);
+
+    // Post-processing: refined cinema bloom so flame tongues & shock diamonds glow without washing out metalwork
+    const composer = new EffectComposer(renderer);
+    composer.addPass(new RenderPass(scene, camera));
+    const bloomPass = new UnrealBloomPass(
+      new THREE.Vector2(window.innerWidth, window.innerHeight),
+      0.24, // refined cinematic bloom
+      0.34, // tight halo radius
+      0.95  // high threshold preserves razor-sharp metallic & nozzle detail!
+    );
+    composer.addPass(bloomPass);
+    composer.addPass(new OutputPass());
+
+    // Studio Aerospace Lighting Rig
+    const hemiLight = new THREE.HemisphereLight(0xa8ccff, 0x162033, 0.65);
+    scene.add(hemiLight);
+
+    const keyLight = new THREE.DirectionalLight(0xf6f9ff, 2.2);
+    keyLight.position.set(-6, 11, 9);
+    scene.add(keyLight);
+
+    const rimCyan = new THREE.DirectionalLight(0x4fc6ff, 1.55);
+    rimCyan.position.set(-10, 4, -8);
+    scene.add(rimCyan);
+
+    const rimWarm = new THREE.DirectionalLight(0xff8e42, 1.25);
+    rimWarm.position.set(11, -3, 6);
+    scene.add(rimWarm);
+
+    // Test-Cell Studio Calibration Floor
+    const floorMat = createTestCellFloorMaterial();
+    const floorMesh = new THREE.Mesh(new THREE.PlaneGeometry(48, 48), floorMat);
+    floorMesh.rotation.x = -Math.PI / 2;
+    floorMesh.position.y = -3.15;
+    scene.add(floorMesh);
+
+    // Ambient Floating Test-Cell Dust Motes (subtle depth sparkle)
+    const dustCount = 220;
+    const dustPos = new Float32Array(dustCount * 3);
+    for (let i = 0; i < dustCount; i++) {
+      dustPos[i * 3]     = (Math.random() - 0.5) * 28;
+      dustPos[i * 3 + 1] = -2.8 + Math.random() * 11;
+      dustPos[i * 3 + 2] = (Math.random() - 0.5) * 22;
+    }
+    const dustGeo = new THREE.BufferGeometry();
+    dustGeo.setAttribute('position', new THREE.BufferAttribute(dustPos, 3));
+    const dustPoints = new THREE.Points(
+      dustGeo,
+      new THREE.PointsMaterial({ color: 0x6fbaff, size: 0.055, transparent: true, opacity: 0.34, blending: THREE.AdditiveBlending, depthWrite: false })
+    );
+    scene.add(dustPoints);
+
+    // Build Turbofan Engine, Airflow CFD System, and Web Audio Synthesizer
+    const engine  = buildTurbofanEngine(scene);
+    const airflow = new AirflowSystem(scene);
+    const audio   = new JetAudioEngine();
+
+    // =========================================================================
+    // 9. STATE, PHYSICS SIMULATION & CAMERA CHOREOGRAPHY
+    // =========================================================================
+
+    const state = {
+      stageIdx: 0,
+      targetThrottle: 0.78,
+      n1: 0.78,          // Low-pressure spool normalized (lags slower — heavy fan!)
+      n2: 0.85,          // High-pressure spool normalized (spools faster!)
+      reverserTarget: 0,
+      reverser: 0,
+      explodeTarget: 0,
+      explode: 0,
+      cutawayTarget: 1,  // 1 = open cutaway, 0 = closed full cowling
+      cutaway: 1,
+      slowMo: false,
+      timeScale: 1.0,
+      autoTour: false,
+      autoTourTimer: 0,
+      showPins: true,
+      cinemaMode: false,
+      // Camera smooth flight
+      camFlying: false,
+      camStartPos: new THREE.Vector3(),
+      camEndPos: new THREE.Vector3(),
+      camStartTarget: new THREE.Vector3(),
+      camEndTarget: new THREE.Vector3(),
+      camFlightT: 0
+    };
+
+    // Real-time computed telemetry snapshot
+    const sim = {
+      n1: 0.78,
+      n2: 0.85,
+      rpmN1: 2150,
+      rpmN2: 10900,
+      opr: 34.5,
+      combTemp: 1510,
+      egt: 765,
+      thrust: 298,
+      fuelFlow: 1.48,
+      reverser: 0
+    };
+
+    // Cancel camera autopilot immediately if user manually orbits or zooms!
+    controls.addEventListener('start', () => {
+      state.camFlying = false;
+      if (state.autoTour) setAutoTour(false);
+    });
+
+    function flyCameraTo(posArr, targetArr) {
+      state.camStartPos.copy(camera.position);
+      state.camEndPos.set(...posArr);
+      state.camStartTarget.copy(controls.target);
+      state.camEndTarget.set(...targetArr);
+      state.camFlightT = 0;
+      state.camFlying = true;
+    }
+
+    // Build 3D Floating Station Callout Pins
+    const pinsLayer = document.getElementById('pins-layer');
+    const pinEls = STAGES.map((st, idx) => {
+      const el = document.createElement('div');
+      el.className = 'engine-pin' + (idx === 0 ? ' active' : '');
+      el.innerHTML = `
+        <div class="engine-pin-label"><span class="engine-pin-num">0${idx + 1}</span><span>${st.pinLabel}</span></div>
+        <div class="engine-pin-stem"></div>
+        <div class="engine-pin-dot"></div>
+      `;
+      el.addEventListener('click', (e) => {
+        e.stopPropagation();
+        goToStage(idx);
+      });
+      pinsLayer.appendChild(el);
+      return el;
+    });
+
+    // Build Step Dots
+    const dotsContainer = document.getElementById('step-dots');
+    const dotEls = STAGES.map((st, idx) => {
+      const btn = document.createElement('button');
+      btn.className = 'step-dot' + (idx === 0 ? ' active' : '');
+      btn.title = `Stage 0${idx + 1}: ${st.title}`;
+      btn.addEventListener('click', () => goToStage(idx));
+      dotsContainer.appendChild(btn);
+      return btn;
+    });
+
+    function goToStage(idx, fly = true) {
+      state.stageIdx = (idx + STAGES.length) % STAGES.length;
+      const st = STAGES[state.stageIdx];
+
+      document.getElementById('step-badge').textContent = st.badge;
+      const phaseEl = document.getElementById('step-phase-tag');
+      phaseEl.textContent = st.phaseTag;
+      phaseEl.className = `step-phase-tag ${st.phaseClass}`;
+      document.getElementById('story-title').textContent = st.title;
+      document.getElementById('story-subtitle').textContent = st.subtitle;
+      document.getElementById('story-body').textContent = st.body;
+      document.getElementById('story-insight').textContent = st.insight;
+
+      dotEls.forEach((d, i) => {
+        d.classList.toggle('active', i === state.stageIdx);
+        d.classList.toggle('visited', i < state.stageIdx);
+      });
+      pinEls.forEach((p, i) => p.classList.toggle('active', i === state.stageIdx));
+
+      // Update Prev/Next button text for clarity on last stage
+      document.getElementById('btn-next').textContent =
+        state.stageIdx === STAGES.length - 1 ? 'Restart Tour ↺' : 'Next Stage →';
+
+      if (fly) flyCameraTo(st.camPos, st.camTarget);
+      updateStageMetrics();
+      renderBraytonChart(sim, state.stageIdx);
+    }
+
+    function updateStageMetrics() {
+      const m = STAGES[state.stageIdx].metrics(sim);
+      for (let i = 0; i < 4; i++) {
+        document.getElementById(`m${i + 1}-label`).textContent = m[i].label;
+        const vEl = document.getElementById(`m${i + 1}-val`);
+        vEl.textContent = m[i].val;
+        vEl.className = `metric-val ${m[i].cls}`;
+      }
+    }
+
+    // =========================================================================
+    // 10. UI EVENT WIRING (MODES, THROTTLE, REVERSER, EXPLODE, AUDIO, KEYS)
+    // =========================================================================
+
+    const segBtns = document.querySelectorAll('.seg-btn');
+    function setRenderMode(mode) {
+      segBtns.forEach((b) => b.classList.toggle('active', b.dataset.mode === mode));
+      if (mode === 'cowling') {
+        state.cutawayTarget = 0;
+        document.getElementById('cutaway-slider').value = 0;
+        document.getElementById('cutaway-pct').textContent = 'CLOSED';
+        engine.applyRenderMode('cutaway');
+      } else {
+        if (mode === 'cutaway' && state.cutawayTarget < 0.2) {
+          state.cutawayTarget = 1;
+          document.getElementById('cutaway-slider').value = 100;
+          document.getElementById('cutaway-pct').textContent = 'OPEN';
+        }
+        if (mode === 'xray') {
+          state.cutawayTarget = 0; // Sealed holographic cowling looks AMAZING in X-Ray!
+          document.getElementById('cutaway-slider').value = 0;
+          document.getElementById('cutaway-pct').textContent = 'HOLO';
+        }
+        engine.applyRenderMode(mode);
+      }
+      floorMat.uniforms.uThermalMode.value = mode === 'thermal' ? 1.0 : 0.0;
+    }
+
+    segBtns.forEach((btn) => btn.addEventListener('click', () => setRenderMode(btn.dataset.mode)));
+
+    // Throttle Slider & Presets
+    const throttleSlider = document.getElementById('throttle-slider');
+    const throttleLabel  = document.getElementById('throttle-label');
+    const presetBtns     = document.querySelectorAll('.preset-btn[data-throttle]');
+    const revBtn         = document.getElementById('btn-rev');
+
+    function setThrottlePct(pct) {
+      const clamped = Math.max(0, Math.min(100, pct));
+      state.targetThrottle = clamped / 100;
+      throttleSlider.value = Math.round(clamped);
+      let detent = 'MANUAL';
+      if (clamped <= 22) detent = 'IDLE';
+      else if (clamped >= 98) detent = 'TOGA MAX';
+      else if (clamped >= 74 && clamped <= 84) detent = 'CRUISE';
+      else if (clamped >= 56 && clamped <= 68) detent = 'CLIMB';
+      if (state.reverserTarget > 0.5) detent = 'REV THRUST';
+      throttleLabel.textContent = `${detent} · ${Math.round(clamped)}%`;
+
+      presetBtns.forEach((b) => {
+        b.classList.toggle('active', Math.abs(Number(b.dataset.throttle) - clamped) <= 2 && state.reverserTarget < 0.5);
+      });
+    }
+
+    throttleSlider.addEventListener('input', (e) => setThrottlePct(Number(e.target.value)));
+    presetBtns.forEach((b) => b.addEventListener('click', () => {
+      if (state.reverserTarget > 0.5) setReverser(false);
+      setThrottlePct(Number(b.dataset.throttle));
+    }));
+
+    function setReverser(active) {
+      state.reverserTarget = active ? 1 : 0;
+      revBtn.classList.toggle('active', active);
+      if (active) {
+        setThrottlePct(Math.max(76, Number(throttleSlider.value)));
+      } else {
+        setThrottlePct(Number(throttleSlider.value));
+      }
+    }
+    revBtn.addEventListener('click', () => setReverser(state.reverserTarget < 0.5));
+
+    // Explode Toggle & Slider
+    const explodeSlider = document.getElementById('explode-slider');
+    const explodeBtn    = document.getElementById('btn-explode');
+    function setExplode(val01) {
+      state.explodeTarget = Math.max(0, Math.min(1, val01));
+      explodeSlider.value = Math.round(state.explodeTarget * 100);
+      document.getElementById('explode-pct').textContent = `${Math.round(state.explodeTarget * 100)}%`;
+      explodeBtn.classList.toggle('active', state.explodeTarget > 0.05);
+    }
+    explodeSlider.addEventListener('input', (e) => setExplode(Number(e.target.value) / 100));
+    explodeBtn.addEventListener('click', () => {
+      const opening = state.explodeTarget <= 0.4;
+      setExplode(opening ? 1 : 0);
+      if (opening && state.stageIdx === 0) {
+        flyCameraTo([-5.2, 3.6, 19.6], [-0.4, -0.1, 0.0]);
+      } else if (!opening && state.stageIdx === 0) {
+        flyCameraTo(STAGES[0].camPos, STAGES[0].camTarget);
+      }
+    });
+
+    // Cutaway Openness Slider
+    const cutawaySlider = document.getElementById('cutaway-slider');
+    cutawaySlider.addEventListener('input', (e) => {
+      const v = Number(e.target.value) / 100;
+      state.cutawayTarget = v;
+      document.getElementById('cutaway-pct').textContent = v > 0.85 ? 'OPEN' : v < 0.1 ? 'CLOSED' : `${Math.round(v * 100)}%`;
+    });
+
+    // Airflow, Slow-Mo, Pins, Audio, Cinema Mode
+    const btnAirflow = document.getElementById('btn-airflow');
+    btnAirflow.addEventListener('click', () => {
+      airflow.visible = !airflow.visible;
+      btnAirflow.classList.toggle('active', airflow.visible);
+    });
+
+    const btnSlowmo = document.getElementById('btn-slowmo');
+    function toggleSlowMo() {
+      state.slowMo = !state.slowMo;
+      btnSlowmo.classList.toggle('active', state.slowMo);
+    }
+    btnSlowmo.addEventListener('click', toggleSlowMo);
+
+    const btnPins = document.getElementById('btn-pins');
+    btnPins.classList.add('active');
+    btnPins.addEventListener('click', () => {
+      state.showPins = !state.showPins;
+      btnPins.classList.toggle('active', state.showPins);
+      pinsLayer.style.opacity = state.showPins ? '1' : '0';
+    });
+
+    const btnAudio = document.getElementById('btn-audio');
+    function toggleAudio() {
+      const on = audio.toggle();
+      btnAudio.classList.toggle('active', on);
+      document.getElementById('audio-label').textContent = on ? 'Sound: ON' : 'Sound: OFF';
+    }
+    btnAudio.addEventListener('click', toggleAudio);
+
+    const cinemaBtn = document.getElementById('cinema-toggle');
+    function toggleCinema() {
+      state.cinemaMode = !state.cinemaMode;
+      document.body.classList.toggle('cinema-mode', state.cinemaMode);
+      document.getElementById('cinema-label').textContent = state.cinemaMode ? 'Show HUD' : 'HUD';
+    }
+    cinemaBtn.addEventListener('click', toggleCinema);
+
+    // Guided Tour Navigation
+    document.getElementById('btn-prev').addEventListener('click', () => goToStage(state.stageIdx - 1));
+    document.getElementById('btn-next').addEventListener('click', () => goToStage(state.stageIdx + 1));
+
+    const tourBtn = document.getElementById('btn-tour');
+    function setAutoTour(on) {
+      state.autoTour = on;
+      state.autoTourTimer = 0;
+      tourBtn.classList.toggle('active', on);
+      tourBtn.textContent = on ? 'Tour ●' : 'Auto';
+    }
+    tourBtn.addEventListener('click', () => setAutoTour(!state.autoTour));
+
+    // Keyboard Shortcuts
+    window.addEventListener('keydown', (e) => {
+      if (e.target.tagName === 'INPUT') return;
+      if (e.key === 'ArrowRight') goToStage(state.stageIdx + 1);
+      else if (e.key === 'ArrowLeft') goToStage(state.stageIdx - 1);
+      else if (e.key >= '1' && e.key <= '7') goToStage(Number(e.key) - 1);
+      else if (e.code === 'Space') { e.preventDefault(); toggleSlowMo(); }
+      else if (e.key.toLowerCase() === 'e') setExplode(state.explodeTarget > 0.4 ? 0 : 1);
+      else if (e.key.toLowerCase() === 'r') setReverser(state.reverserTarget < 0.5);
+      else if (e.key.toLowerCase() === 'a') toggleAudio();
+      else if (e.key.toLowerCase() === 'h') toggleCinema();
+      else if (e.key.toLowerCase() === 't') {
+        const order = ['cutaway', 'cowling', 'xray', 'thermal'];
+        const cur = document.querySelector('.seg-btn.active')?.dataset.mode || 'cutaway';
+        setRenderMode(order[(order.indexOf(cur) + 1) % order.length]);
+      }
+    });
+
+    // =========================================================================
+    // 11. 3D RAYCAST HOVER & CLICK PART INSPECTOR
+    // =========================================================================
+
+    const raycaster = new THREE.Raycaster();
+    const pointer = new THREE.Vector2(-99, -99);
+    const tooltip = document.getElementById('hover-tooltip');
+    let hoveredInfo = null;
+    let pointerDownPos = { x: 0, y: 0 };
+
+    renderer.domElement.addEventListener('pointermove', (e) => {
+      const rect = renderer.domElement.getBoundingClientRect();
+      pointer.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
+      pointer.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
+
+      tooltip.style.left = `${Math.min(e.clientX, window.innerWidth - 275)}px`;
+      tooltip.style.top  = `${Math.max(70, Math.min(e.clientY, window.innerHeight - 130))}px`;
+
+      if (e.buttons > 0) {
+        tooltip.classList.remove('visible');
+        return;
+      }
+
+      raycaster.setFromCamera(pointer, camera);
+      const hits = raycaster.intersectObjects(engine.inspectables, false);
+      const hit = hits.find((h) => h.object.visible && h.object.userData.inspect);
+      if (hit && !state.cinemaMode) {
+        const info = hit.object.userData.inspect;
+        hoveredInfo = info;
+        document.getElementById('tt-tag').textContent = info.tag;
+        document.getElementById('tt-name').textContent = info.name;
+        document.getElementById('tt-meta').textContent = info.meta;
+        tooltip.classList.add('visible');
+      } else {
+        hoveredInfo = null;
+        tooltip.classList.remove('visible');
+      }
+    });
+
+    renderer.domElement.addEventListener('pointerdown', (e) => {
+      pointerDownPos.x = e.clientX;
+      pointerDownPos.y = e.clientY;
+    });
+
+    renderer.domElement.addEventListener('pointerup', (e) => {
+      const dist = Math.hypot(e.clientX - pointerDownPos.x, e.clientY - pointerDownPos.y);
+      if (dist < 5 && hoveredInfo && typeof hoveredInfo.stageIdx === 'number') {
+        goToStage(hoveredInfo.stageIdx);
+      }
+    });
+
+    // =========================================================================
+    // 12. EICAS GAUGE UPDATER & 3D PIN PROJECTION
+    // =========================================================================
+
+    const GAUGE_ARC_LEN = 122.5;
+    const arcN1  = document.getElementById('arc-n1');
+    const arcN2  = document.getElementById('arc-n2');
+    const arcEGT = document.getElementById('arc-egt');
+    const arcTHR = document.getElementById('arc-thr');
+
+    function updateEICAS() {
+      const n1Pct = 21 + sim.n1 * 81.5; // 21% idle -> 102.5% TOGA
+      const n2Pct = 58 + sim.n2 * 44.0; // 58% idle -> 102.0% TOGA
+      const isRev = sim.reverser > 0.4;
+      const netThrust = isRev ? -Math.round(sim.thrust * 0.42) : Math.round(sim.thrust);
+
+      document.getElementById('eicas-n1').textContent  = n1Pct.toFixed(1);
+      document.getElementById('eicas-n2').textContent  = n2Pct.toFixed(1);
+      document.getElementById('eicas-egt').textContent = Math.round(sim.egt);
+      document.getElementById('eicas-thr').textContent = `${netThrust}`;
+      document.getElementById('eicas-thr-label').textContent = isRev ? 'REV THRUST' : 'THRUST';
+      arcTHR.setAttribute('stroke', isRev ? '#ff9f38' : '#38e8a5');
+
+      arcN1.style.strokeDashoffset  = (GAUGE_ARC_LEN * (1 - Math.min(1, n1Pct / 105))).toFixed(1);
+      arcN2.style.strokeDashoffset  = (GAUGE_ARC_LEN * (1 - Math.min(1, n2Pct / 105))).toFixed(1);
+      arcEGT.style.strokeDashoffset = (GAUGE_ARC_LEN * (1 - Math.min(1, sim.egt / 1020))).toFixed(1);
+      arcTHR.style.strokeDashoffset = (GAUGE_ARC_LEN * (1 - Math.min(1, Math.abs(netThrust) / 400))).toFixed(1);
+
+      document.getElementById('rpm-n1-val').textContent    = `${Math.round(sim.rpmN1).toLocaleString()} RPM`;
+      document.getElementById('rpm-n2-val').textContent    = `${Math.round(sim.rpmN2).toLocaleString()} RPM`;
+      document.getElementById('comb-temp-val').textContent = `${Math.round(sim.combTemp).toLocaleString()} °C`;
+    }
+
+    const _pinVec = new THREE.Vector3();
+    function updatePins() {
+      if (!state.showPins || state.cinemaMode) return;
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      const minX = w > 960 ? 392 : 60;
+      const maxX = w > 1160 ? w - 268 : w - 60;
+      STAGES.forEach((st, i) => {
+        const el = pinEls[i];
+        // Shift pin position smoothly with exploded view!
+        const expShift = (st.pinPos[0] + 1.0) * state.explode * 0.42;
+        _pinVec.set(st.pinPos[0] + expShift, st.pinPos[1], st.pinPos[2]);
+        _pinVec.project(camera);
+
+        if (_pinVec.z > 1) {
+          el.style.display = 'none';
+          return;
+        }
+        const sx = (_pinVec.x * 0.5 + 0.5) * w;
+        const sy = (-_pinVec.y * 0.5 + 0.5) * h;
+        const inView = sx > minX && sx < maxX && sy > 84 && sy < h - 142;
+        el.style.display = inView ? 'flex' : 'none';
+        el.style.left = `${sx.toFixed(1)}px`;
+        el.style.top  = `${sy.toFixed(1)}px`;
+      });
+    }
+
+    // =========================================================================
+    // 13. MAIN RENDER & ANIMATION LOOP
+    // =========================================================================
+
+    const clock = new THREE.Clock();
+    let elapsedSim = 0;
+    let uiTickAccum = 0;
+
+    function animate() {
+      requestAnimationFrame(animate);
+      const rawDt = Math.min(clock.getDelta(), 0.05);
+
+      // Smooth time dilation for Slow-Motion inspection!
+      const targetScale = state.slowMo ? 0.14 : 1.0;
+      state.timeScale += (targetScale - state.timeScale) * Math.min(1, rawDt * 7);
+      const dt = rawDt * state.timeScale;
+      elapsedSim += dt;
+
+      // 1. Realistic Dual-Spool Inertia Physics (N2 responds faster than massive N1 fan!)
+      const targetN2 = Math.min(1, 0.24 + state.targetThrottle * 0.76);
+      const targetN1 = state.targetThrottle;
+      state.n2 += (targetN2 - state.n2) * Math.min(1, rawDt * 2.6);
+      state.n1 += (targetN1 - state.n1) * Math.min(1, rawDt * 1.45);
+
+      sim.n1       = state.n1;
+      sim.n2       = state.n2;
+      sim.rpmN1    = 580 + state.n1 * 2120;         // 580 -> 2,700 RPM
+      sim.rpmN2    = 7100 + state.n2 * 5600;        // 7,100 -> 12,700 RPM
+      sim.opr      = 5.8 + Math.pow(state.n2, 1.35) * 37.2; // up to 43:1 OPR
+      sim.combTemp = 820 + Math.pow(state.n2, 1.1) * 940;   // 820 -> 1,760 °C
+      sim.egt      = 420 + Math.pow(state.n1, 1.15) * 515;  // 420 -> 935 °C
+      sim.thrust   = 18 + Math.pow(state.n1, 1.85) * 365;   // 18 -> 383 kN (~86,000 lbf!)
+      sim.fuelFlow = 0.22 + Math.pow(state.n1, 1.65) * 2.15;
+
+      // 2. Smooth Actuator Springs (Thrust Reverser, Explode, Cutaway Doors)
+      state.reverser += (state.reverserTarget - state.reverser) * Math.min(1, rawDt * 3.8);
+      state.explode  += (state.explodeTarget  - state.explode)  * Math.min(1, rawDt * 4.5);
+      state.cutaway  += (state.cutawayTarget  - state.cutaway)  * Math.min(1, rawDt * 5.2);
+      sim.reverser    = state.reverser;
+
+      // Apply Exploded Axial Offsets
+      engine.explodeModules.forEach((m) => {
+        m.group.position.x = m.baseX + m.explodeDelta * state.explode;
+      });
+      engine.guideMat.opacity = Math.max(0, (state.explode - 0.05) * 0.55);
+
+      // Apply Translating Thrust Reverser Cowl & Internal Blocker Doors!
+      engine.translatingCowlGroup.position.x = state.reverser * 0.92;
+      engine.blockerDoors.forEach((pivot) => {
+        pivot.rotation.z = state.reverser * 1.18;
+      });
+
+      // Apply Cutaway Door Opening Animation (lifts outward & fades smoothly out of view)
+      const doorOpen = state.cutaway;
+      engine.cutawayDoors.forEach((door) => {
+        door.visible = doorOpen < 0.96;
+        // Slide smoothly toward front-up (+Z, +Y) as cutaway opens
+        door.position.set(0, doorOpen * 1.25, doorOpen * 1.65);
+        door.scale.setScalar(1.0 - doorOpen * 0.06);
+      });
+
+      // 3. Spin Concentric Dual-Spool Rotors!
+      // N1 rotates +X; N2 counter-rotates -X at ~2.6× visual speed for dramatic readability!
+      const omegaN1 = (2.8 + state.n1 * 14.5) * dt;
+      const omegaN2 = -(6.5 + state.n2 * 28.0) * dt;
+      engine.n1Rotors.forEach((r) => { r.rotation.x += omegaN1; });
+      engine.n2Rotors.forEach((r) => { r.rotation.x += omegaN2; });
+
+      // 4. Live Thermal Blackbody Incandescence on Hot-Section Superalloy Blades & Combustor!
+      const heatFactor = Math.pow(state.n2, 1.35);
+      const flicker = 0.90 + 0.10 * Math.sin(elapsedSim * 37.0) * Math.cos(elapsedSim * 19.3);
+      engine.mats.combustorLiner.emissiveIntensity = (0.10 + heatFactor * 0.52) * flicker;
+      engine.mats.hptBlade.emissiveIntensity       = (0.08 + heatFactor * 0.68) * flicker;
+      engine.mats.lptBlade.emissiveIntensity       = (0.03 + heatFactor * 0.28);
+      engine.mats.exhaustInconel.emissiveIntensity = (0.02 + heatFactor * 0.16);
+
+      engine.fireLight1.intensity = (2.8 + heatFactor * 7.2) * flicker;
+      engine.fireLight2.intensity = (2.0 + heatFactor * 5.2) * flicker;
+
+      // 5. Update Custom GLSL Shader Uniforms
+      engine.flameMat.uniforms.uTime.value      = elapsedSim;
+      engine.flameMat.uniforms.uThrottle.value  = state.n2;
+
+      engine.corePlumeMat.uniforms.uTime.value      = elapsedSim;
+      engine.corePlumeMat.uniforms.uThrottle.value  = state.n1;
+      engine.corePlumeMat.uniforms.uReverser.value  = state.reverser;
+
+      engine.bypassPlumeMat.uniforms.uTime.value     = elapsedSim;
+      engine.bypassPlumeMat.uniforms.uThrottle.value = state.n1;
+      engine.bypassPlumeMat.uniforms.uReverser.value = state.reverser;
+
+      engine.thermalCoreMat.uniforms.uThrottle.value  = state.n2;
+      engine.thermalCoreMat.uniforms.uExplode.value   = state.explode;
+      engine.thermalCoreMat.uniforms.uTime.value      = elapsedSim;
+      engine.thermalOuterMat.uniforms.uThrottle.value = state.n2;
+      engine.thermalOuterMat.uniforms.uExplode.value  = state.explode;
+      engine.thermalOuterMat.uniforms.uTime.value     = elapsedSim;
+      engine.xrayShellMat.uniforms.uTime.value        = elapsedSim;
+
+      floorMat.uniforms.uTime.value     = elapsedSim;
+      floorMat.uniforms.uThrottle.value = state.n1;
+
+      // Scale exhaust plume length gently with throttle
+      engine.plumeGroup.scale.set(0.65 + state.n1 * 0.55, 1, 1);
+      engine.plumeGroup.position.x = (1 - (0.65 + state.n1 * 0.55)) * 5.05;
+
+      // 6. Update Dual-Stream 3D Airflow Particles & Synthesized Jet Audio
+      airflow.update(dt, elapsedSim, state.n1, state.reverser, state.explode);
+      audio.update(state.n1, state.n2, state.reverser, state.timeScale);
+
+      // Gentle ambient dust drift
+      dustPoints.rotation.y += rawDt * 0.015;
+
+      // 7. Smooth Cinematic Camera Flight & Auto-Tour
+      if (state.camFlying) {
+        state.camFlightT = Math.min(1, state.camFlightT + rawDt * 1.15);
+        // Smooth cubic ease-in-out
+        const t = state.camFlightT;
+        const ease = t < 0.5 ? 4 * t * t * t : 1 - Math.pow(-2 * t + 2, 3) / 2;
+        camera.position.lerpVectors(state.camStartPos, state.camEndPos, ease);
+        controls.target.lerpVectors(state.camStartTarget, state.camEndTarget, ease);
+        if (state.camFlightT >= 1) state.camFlying = false;
+      }
+
+      if (state.autoTour) {
+        state.autoTourTimer += rawDt;
+        if (state.autoTourTimer > 6.5) {
+          state.autoTourTimer = 0;
+          goToStage(state.stageIdx + 1);
+        }
+      }
+
+      controls.update();
+
+      // 8. Refresh Live HUD Telemetry & 3D Pins (throttled cleanly to ~15Hz for crispness + zero DOM overhead)
+      uiTickAccum += rawDt;
+      if (uiTickAccum > 0.065) {
+        uiTickAccum = 0;
+        updateEICAS();
+        updateStageMetrics();
+        renderBraytonChart(sim, state.stageIdx);
+      }
+      updatePins();
+
+      composer.render();
+    }
+
+    // Responsive Resize
+    window.addEventListener('resize', () => {
+      const w = window.innerWidth;
+      const h = window.innerHeight;
+      camera.aspect = w / h;
+      camera.updateProjectionMatrix();
+      renderer.setSize(w, h);
+      composer.setSize(w, h);
+      bloomPass.setSize(w, h);
+    });
+
+    // Initialize Stage 1 & Reveal Engine!
+    goToStage(0, false);
+    setThrottlePct(78);
+    updateEICAS();
+    renderBraytonChart(sim, 0);
+
+    requestAnimationFrame(() => {
+      animate();
+      setTimeout(() => {
+        document.getElementById('loader').classList.add('hidden');
+      }, 320);
+    });
+  </script>
+</body>
+</html>

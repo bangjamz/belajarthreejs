@@ -1,0 +1,246 @@
+<!DOCTYPE html>
+<html lang="id">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>JAMZ — JamzBook Pro &amp; JamzPhone X 3D Exploded Showcase</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@500;600;700&display=swap"
+      rel="stylesheet"
+    />
+    <script type="module" crossorigin src="/assets/index-CYb0ngTR.js"></script>
+    <link rel="stylesheet" crossorigin href="/assets/index-J0OsB3Zy.css">
+  </head>
+  <body>
+    <!-- Fixed Fullscreen Three.js Canvas (Always interactive for 360° drag!) -->
+    <canvas id="webgl-canvas"></canvas>
+
+    <!-- 3D-to-2D Projected Hardware Callout Pins -->
+    <div id="hotspots-layer"></div>
+
+    <!-- Optical 3D Magnifier Reticle Ring (locks onto inspected component) -->
+    <div id="magnifier-reticle" aria-hidden="true">
+      <div class="reticle-ring"></div>
+      <div class="reticle-ring-inner"></div>
+      <div class="reticle-crosshair"></div>
+      <span class="reticle-badge">MAGNIFIER 3.2×</span>
+    </div>
+
+    <!-- Slide-In Component Detail Inspector Panel -->
+    <aside id="detail-panel" class="detail-panel" aria-hidden="true">
+      <div class="detail-header">
+        <span id="detail-counter" class="detail-counter">01 / 05 • JAMZBOOK PRO</span>
+        <button id="btn-detail-close" class="detail-close-btn" title="Kembali (Esc)">
+          ✕ Kembali
+        </button>
+      </div>
+      <div id="detail-category" class="detail-category">CORE COMPUTE SILICON</div>
+      <h3 id="detail-title" class="detail-title">M4 Neural Silicon</h3>
+      <p id="detail-desc" class="detail-desc"></p>
+      <div id="detail-metrics" class="detail-metrics"></div>
+      <div class="detail-nav">
+        <button id="btn-detail-prev" class="detail-nav-btn">← Sebelumnya</button>
+        <button id="btn-detail-next" class="detail-nav-btn detail-nav-next">
+          Selanjutnya →
+        </button>
+      </div>
+    </aside>
+
+    <!-- Subtle Ambient Radial Vignette -->
+    <div class="ambient-glow"></div>
+
+    <!-- Top Navigation -->
+    <header class="navbar">
+      <a href="#hero" class="brand">
+        <span class="brand-mark">◆</span>
+        <span>JAMZ</span>
+      </a>
+      <nav class="nav-links">
+        <a href="#hero" data-section="0" class="nav-link active">Overview</a>
+        <a href="#laptop" data-section="1" class="nav-link">JamzBook Pro</a>
+        <a href="#phone" data-section="2" class="nav-link">JamzPhone X</a>
+        <a href="#lab" data-section="3" class="nav-link">3D Lab</a>
+      </nav>
+      <button id="btn-inspect-mode" class="nav-cta">
+        <span class="pulse-dot"></span>
+        <span>Zoom Bebas 3D</span>
+      </button>
+    </header>
+
+    <!-- Scrollytelling Narrative Overlay -->
+    <main id="scroll-container">
+      <!-- SECTION 0: HERO -->
+      <section id="hero" class="story-section section-hero">
+        <div class="hero-content">
+          <div class="eyebrow">JAMZ ECOSYSTEM • THREE.JS 3D EXPERIENCE</div>
+          <h1 class="hero-title">
+            Arsitektur<br />
+            <span class="gradient-text">Tanpa Batas.</span>
+          </h1>
+          <p class="hero-desc">
+            Perpaduan presisi CNC titanium dan silikon neural pada
+            <strong>JamzBook Pro</strong> &amp; <strong>JamzPhone X</strong>.
+            Seret layar kapan saja untuk memutar 3D 360°, scroll untuk membongkar
+            lapisan internalnya, lalu <strong>klik label komponen</strong> untuk
+            efek <em>Magnifier</em> detail.
+          </p>
+          <div class="hero-actions">
+            <a href="#laptop" class="btn-primary">Jelajahi Exploded View ↓</a>
+            <button id="btn-hero-explode" class="btn-secondary">
+              Explode Sekarang
+            </button>
+          </div>
+        </div>
+        <div class="scroll-hint">
+          <span>SERET 360° DI MANA SAJA • SCROLL UNTUK EXPLORE</span>
+          <div class="scroll-line"></div>
+        </div>
+      </section>
+
+      <!-- SECTION 1: JAMZBOOK PRO EXPLODED -->
+      <section id="laptop" class="story-section section-left">
+        <article class="glass-card">
+          <div class="card-index">01 / JAMZBOOK PRO 16"</div>
+          <h2 class="card-title">Dibangun dari Dalam ke Luar.</h2>
+          <p class="card-body">
+            Setiap milimeter di dalam unibody aluminium CNC dirancang untuk efisiensi
+            termal ekstrem. Putar bebas 360° langsung di sini atau
+            <strong>klik pin komponen</strong> untuk memperbesar dengan
+            <em>Magnifier</em> dan melihat detail setiap lapisan internal.
+          </p>
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span class="spec-val">42 TOPS</span>
+              <span class="spec-label">M4 Neural 3nm</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-val">120 Hz</span>
+              <span class="spec-label">Mini-LED XDR</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-val">24 Jam</span>
+              <span class="spec-label">100Wh Multi-Cell</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 2: JAMZPHONE X EXPLODED -->
+      <section id="phone" class="story-section section-right">
+        <article class="glass-card">
+          <div class="card-index">02 / JAMZPHONE X PRO</div>
+          <h2 class="card-title">Titanium Grade-5. Presisi Mikroskopis.</h2>
+          <p class="card-body">
+            Tujuh lapisan independen menyatu dalam bodi setipis 7.8mm — mulai dari kaca
+            <em>Ceramic Shield</em>, panel OLED ProMotion, rangka titanium aerospace,
+            modul kamera <strong>Triple 48MP Optical</strong>, hingga kumparan tembaga
+            <em>MagSafe Qi2</em>. Klik label komponen untuk mode <em>Magnifier</em>.
+          </p>
+          <div class="specs-grid">
+            <div class="spec-item">
+              <span class="spec-val">48 MP ×3</span>
+              <span class="spec-label">Tetraprism + LiDAR</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-val">A18 Core</span>
+              <span class="spec-label">HW Ray Tracing</span>
+            </div>
+            <div class="spec-item">
+              <span class="spec-val">25W Qi2</span>
+              <span class="spec-label">Copper MagSafe</span>
+            </div>
+          </div>
+        </article>
+      </section>
+
+      <!-- SECTION 3: INTERACTIVE 3D LAB -->
+      <section id="lab" class="story-section section-lab">
+        <div class="lab-banner">
+          <div class="eyebrow">03 / INTERACTIVE 3D SANDBOX</div>
+          <h2 class="lab-title">Putar, Zoom &amp; Bongkar Sesukamu.</h2>
+          <p class="lab-sub">
+            Seret layar untuk memutar kamera 360°, aktifkan <strong>Zoom Bebas</strong>
+            untuk memperbesar, klik pin komponen untuk <strong>Magnifier Detail</strong>,
+            atau uji material titanium dan mode <strong>X-Ray Wireframe</strong>.
+          </p>
+        </div>
+      </section>
+    </main>
+
+    <!-- Floating Interactive 3D Control Dock -->
+    <aside class="control-dock" aria-label="3D Interactive Controls">
+      <!-- Explode Slider -->
+      <div class="dock-group dock-slider-group">
+        <div class="slider-header">
+          <span class="dock-label">EXPLODE</span>
+          <span id="explode-pct" class="dock-value">0%</span>
+        </div>
+        <input
+          type="range"
+          id="explode-slider"
+          min="0"
+          max="100"
+          value="0"
+          step="1"
+        />
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <!-- Device View Switcher -->
+      <div class="dock-group">
+        <span class="dock-label">FOKUS</span>
+        <div class="pill-group" id="device-switcher">
+          <button class="pill-btn active" data-device="both">Dual</button>
+          <button class="pill-btn" data-device="laptop">JamzBook</button>
+          <button class="pill-btn" data-device="phone">JamzPhone</button>
+        </div>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <!-- Finish Color Picker -->
+      <div class="dock-group">
+        <span class="dock-label">FINISH</span>
+        <div class="swatch-group" id="finish-switcher">
+          <button
+            class="swatch active"
+            data-finish="midnight"
+            title="Midnight Titanium"
+            style="--swatch-color: #252e42"
+          ></button>
+          <button
+            class="swatch"
+            data-finish="silver"
+            title="Natural Silver"
+            style="--swatch-color: #cbd5e1"
+          ></button>
+          <button
+            class="swatch"
+            data-finish="copper"
+            title="Copper Dusk"
+            style="--swatch-color: #8c5e48"
+          ></button>
+        </div>
+      </div>
+
+      <div class="dock-divider"></div>
+
+      <!-- Quick Toggles -->
+      <div class="dock-group dock-toggles">
+        <button id="btn-xray" class="icon-toggle" title="Toggle X-Ray Wireframe">
+          X-Ray
+        </button>
+        <button id="btn-pins" class="icon-toggle active" title="Toggle Component Labels">
+          Label
+        </button>
+        <button id="btn-orbit" class="icon-toggle" title="Toggle Scroll-Zoom 360°">
+          Zoom 3D
+        </button>
+      </div>
+    </aside>
+
+  </body>
+</html>

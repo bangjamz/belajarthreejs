@@ -1,0 +1,406 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>UIM Informatika V2 — TETAP BEDA (16:9 YouTube & 9:16 Reels/WA)</title>
+  <style>
+    @font-face {
+      font-family: "Gotham Ultra";
+      src: url("/fonts/Gotham-Ultra.otf") format("opentype"), local("Gotham Ultra"), local("Gotham-Ultra");
+      font-weight: 900; font-display: block;
+    }
+    @font-face {
+      font-family: "Gotham Black";
+      src: url("/fonts/Gotham-Black.otf") format("opentype"), local("Gotham Black"), local("Gotham-Black");
+      font-weight: 900; font-display: block;
+    }
+    @font-face {
+      font-family: "Gotham Bold";
+      src: url("/fonts/Gotham-Bold.otf") format("opentype"), local("Gotham Bold"), local("Gotham-Bold");
+      font-weight: 700; font-display: block;
+    }
+    @font-face {
+      font-family: "Gotham Medium";
+      src: url("/fonts/Gotham-Medium.otf") format("opentype"), local("Gotham Medium"), local("Gotham-Medium");
+      font-weight: 500; font-display: block;
+    }
+    @font-face {
+      font-family: "GothamCond Ultra";
+      src: url("/fonts/GothamCond-Ultra.otf") format("opentype"), local("GothamCond Ultra"), local("GothamCond-Ultra");
+      font-weight: 900; font-display: block;
+    }
+    @font-face {
+      font-family: "Syne Mono";
+      src: url("/fonts/SyneMono-Regular.ttf") format("truetype"), local("Syne Mono"), local("SyneMono-Regular");
+      font-weight: 400; font-display: block;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%; height: 100%;
+      background: #041230;
+      color: #F6F9FE;
+      font-family: "Gotham Bold", -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    body.render-mode { display: block; background: #000; }
+    body.render-mode .studio-shell { display: contents; }
+    body.render-mode .topbar,
+    body.render-mode .controls,
+    body.render-mode .play-overlay { display: none !important; }
+    body.render-mode .stage-wrap {
+      width: auto; height: auto; border: none; border-radius: 0; box-shadow: none;
+    }
+    body.render-mode #stage {
+      width: auto !important; height: auto !important; border-radius: 0 !important;
+    }
+
+    .studio-shell {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 24px 18px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(11, 94, 215, 0.30), transparent 50%),
+        radial-gradient(circle at 80% 80%, rgba(255, 198, 41, 0.14), transparent 50%),
+        #041230;
+    }
+    .topbar {
+      width: 100%; max-width: 1280px;
+      display: flex; justify-content: space-between; align-items: center; gap: 16px;
+      font-family: "Syne Mono", monospace; font-size: 12px; letter-spacing: 0.10em;
+      color: rgba(246, 249, 254, 0.72);
+    }
+    .format-switch { display: inline-flex; gap: 6px; }
+    .format-switch button.active {
+      background: #FFC629; color: #05265E; border-color: #FFC629; font-weight: 700;
+    }
+
+    .stage-wrap {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      box-shadow: 0 28px 80px rgba(0, 0, 0, 0.65);
+      background: #000;
+    }
+    .stage-wrap.landscape {
+      width: min(92vw, calc((100vh - 165px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+    }
+    .stage-wrap.portrait {
+      height: min(calc(100vh - 165px), calc(92vw * 16 / 9));
+      aspect-ratio: 9 / 16;
+    }
+    #stage { width: 100%; height: 100%; display: block; }
+
+    .play-overlay {
+      position: absolute; inset: 0;
+      display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px;
+      background: rgba(4, 18, 48, 0.42); backdrop-filter: blur(4px);
+      cursor: pointer; transition: opacity 0.22s ease;
+    }
+    .play-overlay.hidden { opacity: 0; pointer-events: none; }
+    .play-circle {
+      width: 78px; height: 78px; border-radius: 50%;
+      background: #FFC629; border: 3px solid #FFFFFF;
+      display: grid; place-items: center;
+      box-shadow: 0 0 36px rgba(255, 198, 41, 0.55);
+    }
+    .play-triangle {
+      width: 0; height: 0; margin-left: 6px;
+      border-top: 14px solid transparent;
+      border-bottom: 14px solid transparent;
+      border-left: 24px solid #05265E;
+    }
+    .play-label {
+      font-family: "Syne Mono", monospace; font-size: 12px; letter-spacing: 0.14em;
+      color: #FFFFFF; text-transform: uppercase; text-align: center; padding: 0 18px;
+    }
+
+    .controls { width: 100%; max-width: 1280px; display: flex; flex-direction: column; gap: 8px; }
+    .scrubber-wrap { position: relative; height: 24px; display: flex; align-items: center; cursor: pointer; }
+    .scrubber-track {
+      width: 100%; height: 5px; border-radius: 3px;
+      background: rgba(255, 255, 255, 0.16); position: relative; overflow: hidden;
+    }
+    .scrubber-fill { height: 100%; width: 0%; background: linear-gradient(90deg, #1E88FF, #00D9C0 55%, #FFC629); }
+    .rew-zone { position: absolute; left: 61.67%; width: 5%; top: 0; bottom: 0; background: rgba(214, 31, 38, 0.8); }
+    .markers {
+      display: flex; justify-content: space-between;
+      font-family: "Syne Mono", monospace; font-size: 10px; letter-spacing: 0.08em;
+      color: rgba(246, 249, 254, 0.55); user-select: none;
+    }
+    .markers span { cursor: pointer; }
+    .markers span:hover { color: #FFC629; }
+    .markers .rew-tag { color: #FF6B70; }
+
+    .btn-row { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+    .btn-group { display: flex; align-items: center; gap: 8px; }
+    button {
+      background: rgba(255, 255, 255, 0.10); color: #F6F9FE;
+      border: 1px solid rgba(255, 255, 255, 0.20); border-radius: 6px;
+      padding: 6px 13px; font-family: "Syne Mono", monospace; font-size: 12px;
+      cursor: pointer; transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover { background: rgba(30, 136, 255, 0.35); border-color: #FFC629; }
+    .timecode { font-family: "Syne Mono", monospace; font-size: 13px; color: #FFC629; }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <div class="topbar">
+      <div>UIM INFORMATIKA V2 // TETAP BEDA (15.0s @ 30FPS)</div>
+      <div class="format-switch">
+        <button id="btnMode16x9">16:9 YOUTUBE</button>
+        <button id="btnMode9x16">9:16 REELS / WA</button>
+      </div>
+    </div>
+
+    <div id="stageWrap" class="stage-wrap landscape">
+      <canvas id="stage"></canvas>
+      <div id="playOverlay" class="play-overlay">
+        <div class="play-circle"><div class="play-triangle"></div></div>
+        <div class="play-label">Click or Press Space to Play (15.0s Upbeat Anthem)</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="scrubber-wrap" id="scrubber">
+        <div class="scrubber-track">
+          <div class="rew-zone" title="Logo Explode + Rewind (9.25s - 10.00s)"></div>
+          <div class="scrubber-fill" id="scrubFill"></div>
+        </div>
+      </div>
+      <div class="markers">
+        <span data-t="0.50">00.5 AYO KULIAH</span>
+        <span data-t="2.25">02.2 INFORMATIKA/AI</span>
+        <span data-t="5.25">05.2 KAMPUS UIM</span>
+        <span data-t="7.25">07.2 TETAP BEDA</span>
+        <span data-t="9.25" class="rew-tag">09.2 EXPLODE/REW</span>
+        <span data-t="10.00">10.0 LOGO LOCKUP</span>
+      </div>
+      <div class="btn-row">
+        <div class="btn-group">
+          <button id="btnPlay">▶ PLAY</button>
+          <button id="btnRestart">↺ RESTART</button>
+          <button id="btnPrev">‹ -1F</button>
+          <button id="btnNext">+1F ›</button>
+          <button id="btnMute">🔊 AUDIO</button>
+        </div>
+        <div class="timecode" id="tcDisplay">00:00:00 / 00:15:00  [F000/450]</div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioTrack" src="audio_v2.wav" preload="auto"></audio>
+  <script src="motion-engine-v2.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const isRenderMode = params.get('render') === '1';
+      let mode = params.get('mode') === 'portrait' ? 'portrait' : 'landscape';
+
+      const canvas = document.getElementById('stage');
+      const stageWrap = document.getElementById('stageWrap');
+      const cfg = window.MOTION_V2_CONFIG;
+
+      if (isRenderMode) document.body.classList.add('render-mode');
+
+      function loadImage(src) {
+        return new Promise((resolve, reject) => {
+          const img = new Image();
+          img.onload = () => resolve(img);
+          img.onerror = (e) => reject(new Error(`Failed to load ${src}`));
+          img.src = src;
+        });
+      }
+
+      // Preload fonts + all prepared UIM logos & campus images
+      try {
+        await Promise.all([
+          document.fonts.load('900 120px "Gotham Ultra"'),
+          document.fonts.load('700 60px "Gotham Bold"'),
+          document.fonts.load('900 120px "GothamCond Ultra"'),
+          document.fonts.load('400 24px "Syne Mono"'),
+        ]);
+        await document.fonts.ready;
+      } catch (e) { console.warn(e); }
+
+      const [logoSeal, logoWordmarkNavy, logoWordmarkWhite, kampusHoriz, kampusDepan] = await Promise.all([
+        loadImage('assets/logo_seal.png'),
+        loadImage('assets/logo_wordmark_navy.png'),
+        loadImage('assets/logo_wordmark_white.png'),
+        loadImage('assets/kampus_horizontal.png'),
+        loadImage('assets/kampus_depan_uim.png'),
+      ]);
+
+      const assets = { logoSeal, logoWordmarkNavy, logoWordmarkWhite, kampusHoriz, kampusDepan };
+      let engine = new window.MotionEngineV2(canvas, assets, { mode, highQuality: isRenderMode });
+
+      // ==================== HEADLESS RENDER MODE ====================
+      if (isRenderMode) {
+        const previewFrames = new Set([
+          8, 30, 56, 86, 118, 146, 174, 204, 238, 264, 286, 294, 304, 326, 366, 415
+        ]);
+        const ctx = canvas.getContext('2d');
+        async function exportFrames() {
+          for (let f = 0; f < cfg.TOTAL_FRAMES; f++) {
+            engine.renderFrame(f);
+            const raw = ctx.getImageData(0, 0, engine.W, engine.H).data;
+            const res = await fetch(`/frame/${mode}/${f}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/octet-stream' },
+              body: raw.buffer,
+            });
+            if (!res.ok) throw new Error(`Frame ${f} failed: ${res.status}`);
+            if (previewFrames.has(f)) {
+              const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+              await fetch(`/preview/${mode}/${String(f).padStart(3, '0')}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'image/png' },
+                body: blob,
+              });
+            }
+          }
+          await fetch(`/done/${mode}`, { method: 'POST' });
+        }
+        exportFrames().catch((err) => {
+          console.error(err);
+          fetch('/error', { method: 'POST', body: String(err) });
+        });
+        return;
+      }
+
+      // ==================== INTERACTIVE SHOWCASE PLAYER ====================
+      const audio = document.getElementById('audioTrack');
+      const overlay = document.getElementById('playOverlay');
+      const btnPlay = document.getElementById('btnPlay');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnMute = document.getElementById('btnMute');
+      const btnMode16x9 = document.getElementById('btnMode16x9');
+      const btnMode9x16 = document.getElementById('btnMode9x16');
+      const scrubber = document.getElementById('scrubber');
+      const scrubFill = document.getElementById('scrubFill');
+      const tcDisplay = document.getElementById('tcDisplay');
+
+      let playing = false;
+      let curT = 10.8;
+      let startWall = 0;
+      let startOffset = 0;
+      let hasStartedOnce = false;
+
+      function syncModeUI() {
+        stageWrap.classList.toggle('landscape', mode === 'landscape');
+        stageWrap.classList.toggle('portrait', mode === 'portrait');
+        btnMode16x9.classList.toggle('active', mode === 'landscape');
+        btnMode9x16.classList.toggle('active', mode === 'portrait');
+      }
+
+      function switchMode(newMode) {
+        if (mode === newMode) return;
+        mode = newMode;
+        engine = new window.MotionEngineV2(canvas, assets, { mode, highQuality: false });
+        syncModeUI();
+        renderCurrent(curT);
+      }
+
+      function updateUI(t) {
+        const tc = Math.max(0, Math.min(cfg.DURATION, t));
+        const sec = Math.floor(tc);
+        const frm = Math.min(29, Math.floor((tc - sec) * cfg.FPS));
+        const totalF = Math.min(cfg.TOTAL_FRAMES - 1, Math.round(tc * cfg.FPS));
+        scrubFill.style.width = `${(tc / cfg.DURATION) * 100}%`;
+        tcDisplay.textContent =
+          `00:${String(sec).padStart(2, '0')}:${String(frm).padStart(2, '0')} / 00:15:00  [F${String(totalF).padStart(3, '0')}/450]`;
+      }
+
+      function renderCurrent(t) {
+        curT = Math.max(0, Math.min(cfg.DURATION, t));
+        engine.renderAtTime(curT);
+        updateUI(curT);
+      }
+
+      function play(fromT = null) {
+        if (fromT !== null) curT = fromT;
+        else if (!hasStartedOnce || curT >= cfg.DURATION - 0.05) curT = 0;
+        hasStartedOnce = true;
+        playing = true;
+        overlay.classList.add('hidden');
+        btnPlay.textContent = '⏸ PAUSE';
+        startWall = performance.now();
+        startOffset = curT;
+        if (audio.readyState >= 2) {
+          audio.currentTime = curT;
+          audio.play().catch(() => {});
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function pause() {
+        playing = false;
+        btnPlay.textContent = '▶ PLAY';
+        audio.pause();
+      }
+
+      function tick(now) {
+        if (!playing) return;
+        const t = (!audio.paused && !audio.ended && audio.currentTime > 0)
+          ? audio.currentTime
+          : startOffset + (now - startWall) / 1000;
+        if (t >= cfg.DURATION) {
+          renderCurrent(cfg.DURATION);
+          pause();
+          overlay.classList.remove('hidden');
+          return;
+        }
+        renderCurrent(t);
+        requestAnimationFrame(tick);
+      }
+
+      btnMode16x9.addEventListener('click', () => switchMode('landscape'));
+      btnMode9x16.addEventListener('click', () => switchMode('portrait'));
+      overlay.addEventListener('click', () => play(0));
+      btnPlay.addEventListener('click', () => (playing ? pause() : play()));
+      btnRestart.addEventListener('click', () => play(0));
+      btnPrev.addEventListener('click', () => { pause(); overlay.classList.add('hidden'); renderCurrent(curT - 1 / cfg.FPS); });
+      btnNext.addEventListener('click', () => { pause(); overlay.classList.add('hidden'); renderCurrent(curT + 1 / cfg.FPS); });
+      btnMute.addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        btnMute.textContent = audio.muted ? '🔇 MUTED' : '🔊 AUDIO';
+      });
+      scrubber.addEventListener('click', (e) => {
+        const rect = scrubber.getBoundingClientRect();
+        const target = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width)) * cfg.DURATION;
+        hasStartedOnce = true;
+        overlay.classList.add('hidden');
+        if (playing) play(target); else renderCurrent(target);
+      });
+      document.querySelectorAll('.markers span').forEach((el) => {
+        el.addEventListener('click', () => {
+          const t = parseFloat(el.dataset.t);
+          hasStartedOnce = true;
+          overlay.classList.add('hidden');
+          if (playing) play(t); else renderCurrent(t);
+        });
+      });
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+        else if (e.key === 'r' || e.key === 'R') play(0);
+        else if (e.key === 'm' || e.key === 'M') btnMute.click();
+        else if (e.key === 'ArrowLeft') btnPrev.click();
+        else if (e.key === 'ArrowRight') btnNext.click();
+      });
+
+      syncModeUI();
+      renderCurrent(curT);
+    })();
+  </script>
+</body>
+</html>

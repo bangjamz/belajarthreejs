@@ -1,0 +1,223 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Roket 3D: Cara Kerja Roket (Contoh Belajar Three.js)</title>
+<!--
+  CONTOH BELAJAR THREE.JS, Pemrograman Multimedia 2 UNU Cirebon
+  Satu file saja. Semua bentuk roket dibuat dari kode (tanpa model 3D unduhan).
+  Bagian kode diberi nomor LANGKAH 1 sampai 8 supaya mudah dipelajari.
+-->
+<style>
+  :root{--hijau:#18C27A;--kuning:#F2B705;--panel:rgba(12,20,32,.86);--garis:rgba(255,255,255,.12);--teks:#E8EEF5;--abu:#9AA8B8}
+  *{box-sizing:border-box}
+  html,body{margin:0;height:100%;overflow:hidden;background:#070C16;color:var(--teks);font-family:system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+  canvas{display:block}
+  .panel{position:fixed;background:var(--panel);border:1px solid var(--garis);border-radius:14px;backdrop-filter:blur(8px)}
+  #judul{top:16px;left:16px;padding:12px 16px}
+  #judul h1{margin:0;font-size:1.1rem}
+  #judul p{margin:2px 0 0;color:var(--abu);font-size:.85rem}
+  #info{top:96px;left:16px;width:320px;padding:16px;transition:opacity .3s}
+  #info .no{color:var(--kuning);font-size:.8rem;font-weight:700;letter-spacing:.06em}
+  #info h2{margin:4px 0 6px;font-size:1.15rem}
+  #info p{margin:0 0 12px;color:#C9D4E0;font-size:.92rem;line-height:1.55}
+  .baris{display:flex;gap:8px;flex-wrap:wrap}
+  button{font:inherit;font-size:.88rem;color:var(--teks);background:rgba(255,255,255,.07);border:1px solid var(--garis);border-radius:999px;padding:8px 14px;cursor:pointer;transition:background .2s,transform .15s}
+  button:hover{background:rgba(255,255,255,.16)}
+  button:active{transform:scale(.95)}
+  button.utama{background:var(--hijau);border-color:var(--hijau);color:#04140C;font-weight:600}
+  button.aktif{background:var(--kuning);border-color:var(--kuning);color:#1A1400}
+  #bawah{left:50%;bottom:16px;transform:translateX(-50%);padding:12px 16px;display:flex;gap:18px;align-items:center;flex-wrap:wrap;justify-content:center;max-width:calc(100% - 32px)}
+  #bawah label{font-size:.8rem;color:var(--abu);display:flex;align-items:center;gap:8px}
+  input[type=range]{accent-color:var(--hijau);width:160px}
+  #petunjuk{right:16px;top:16px;padding:10px 14px;font-size:.8rem;color:var(--abu)}
+  @media (max-width:700px){#info{top:auto;bottom:150px;width:calc(100% - 32px)}#petunjuk{display:none}}
+</style>
+<!-- LANGKAH 1. Memanggil Three.js dari CDN dengan import map -->
+<script type="importmap">
+{ "imports": {
+  "three": "https://cdn.jsdelivr.net/npm/three@0.170.0/build/three.module.js",
+  "three/addons/": "https://cdn.jsdelivr.net/npm/three@0.170.0/examples/jsm/"
+} }
+</script>
+</head>
+<body>
+<div class="panel" id="judul"><h1>Roket 3D</h1><p>Bagaimana roket bisa terbang ke orbit?</p></div>
+<div class="panel" id="info">
+  <div class="no" id="infoNo">LANGKAH 0 DARI 6</div>
+  <h2 id="infoJudul">Roket Dua Tahap</h2>
+  <p id="infoIsi">Klik salah satu bagian roket, atau tekan Mulai untuk belajar berurutan.</p>
+  <div class="baris">
+    <button id="tPrev">Sebelumnya</button>
+    <button class="utama" id="tNext">Mulai</button>
+    <button id="tKembali">Tampilan awal</button>
+  </div>
+</div>
+<div class="panel" id="petunjuk">Seret: putar 3D. Scroll: zoom. Klik bagian: detail. Klik area kosong: kembali.</div>
+<div class="panel" id="bawah">
+  <label>Explode <input type="range" id="explode" min="0" max="100" value="0"> <span id="explodeNilai">0%</span></label>
+  <button id="tLuncur">Luncurkan</button>
+  <button id="tPutar" class="aktif">Putar otomatis</button>
+</div>
+
+<script type="module">
+import * as THREE from "three";
+import { OrbitControls } from "three/addons/controls/OrbitControls.js";
+
+// LANGKAH 2. Tiga hal wajib: scene (panggung), camera (mata), renderer (menggambar ke layar)
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x070C16);
+scene.fog = new THREE.Fog(0x070C16, 18, 40);
+const camera = new THREE.PerspectiveCamera(45, innerWidth / innerHeight, 0.1, 100);
+camera.position.set(7, 4, 9);
+const renderer = new THREE.WebGLRenderer({ antialias: true });
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5)); // dibatasi supaya ringan di laptop biasa
+renderer.setSize(innerWidth, innerHeight);
+document.body.appendChild(renderer.domElement);
+
+// LANGKAH 3. Kontrol orbit: pengguna bisa memutar dan zoom dengan mouse atau jari
+const controls = new OrbitControls(camera, renderer.domElement);
+controls.enableDamping = true;
+controls.target.set(0, 2.6, 0);
+controls.minDistance = 4; controls.maxDistance = 22;
+controls.autoRotate = true; controls.autoRotateSpeed = 0.8;
+
+// LANGKAH 4. Cahaya. Tanpa cahaya, material standar terlihat hitam
+scene.add(new THREE.HemisphereLight(0xBFD8FF, 0x1A1408, 1.1));
+const matahari = new THREE.DirectionalLight(0xFFFFFF, 2.2);
+matahari.position.set(5, 8, 6); scene.add(matahari);
+const lantai = new THREE.GridHelper(30, 30, 0x18C27A, 0x1C2A3A);
+lantai.position.y = -0.6; scene.add(lantai);
+const bintangGeo = new THREE.BufferGeometry(); const pos = [];
+for (let i = 0; i < 600; i++) pos.push((Math.random() - .5) * 60, Math.random() * 30, (Math.random() - .5) * 60);
+bintangGeo.setAttribute("position", new THREE.Float32BufferAttribute(pos, 3));
+scene.add(new THREE.Points(bintangGeo, new THREE.PointsMaterial({ color: 0xffffff, size: 0.06 })));
+
+// LANGKAH 5. Membuat roket dari bentuk dasar. Mesh = geometri (bentuk) + material (warna)
+const roket = new THREE.Group(); scene.add(roket);
+const bahan = (warna, logam = 0.3) => new THREE.MeshStandardMaterial({ color: warna, metalness: logam, roughness: 0.45, transparent: true });
+const bagian = []; // setiap bagian: { grup, y, geser, judul, isi }
+function tambahBagian(judul, isi, y, geser, isiGrup) {
+  const grup = new THREE.Group(); isiGrup(grup);
+  grup.position.y = y; roket.add(grup);
+  grup.traverse(o => { if (o.isMesh) o.userData.bagian = bagian.length; });
+  bagian.push({ grup, y, geser, judul, isi });
+}
+const silinder = (r, t, warna, seg = 40) => new THREE.Mesh(new THREE.CylinderGeometry(r, r, t, seg), bahan(warna));
+
+tambahBagian("Mesin dan Nosel",
+  "Bahan bakar dan oksigen dibakar di ruang bakar. Gas panas keluar sangat cepat lewat nosel ke bawah. Menurut Hukum Newton III, gas didorong ke bawah sehingga roket terdorong ke atas.",
+  0, 0, g => {
+    const nosel = new THREE.Mesh(new THREE.CylinderGeometry(0.32, 0.62, 0.9, 40, 1, true), bahan(0x2B2F36, 0.8));
+    nosel.material.side = THREE.DoubleSide; g.add(nosel);
+    for (let i = 0; i < 4; i++) { // sirip penyeimbang
+      const sirip = new THREE.Mesh(new THREE.BoxGeometry(0.06, 0.9, 0.7), bahan(0xD9442B));
+      const a = i * Math.PI / 2; sirip.position.set(Math.cos(a) * 0.95, 0.55, Math.sin(a) * 0.95); sirip.rotation.y = -a; g.add(sirip);
+    }
+  });
+tambahBagian("Tangki Bahan Bakar",
+  "Tahap pertama berisi bahan bakar, misalnya minyak tanah khusus roket atau hidrogen cair. Bahan bakar adalah bagian terberat roket saat diluncurkan.",
+  1.25, 0.9, g => { const t = silinder(0.7, 1.6, 0xEEF2F6); g.add(t); const p = silinder(0.705, 0.12, 0x18C27A); p.position.y = 0.6; g.add(p); });
+tambahBagian("Tangki Oksigen Cair",
+  "Di luar angkasa tidak ada udara, jadi roket membawa oksigen sendiri dalam bentuk cair yang sangat dingin. Tanpa oksigen, bahan bakar tidak bisa terbakar.",
+  2.65, 1.8, g => { const t = silinder(0.7, 1.2, 0xDDE4EB); g.add(t); const p = silinder(0.705, 0.12, 0xF2B705); p.position.y = -0.5; g.add(p); });
+tambahBagian("Pemisah Tahap",
+  "Setelah bahan bakar tahap pertama habis, tahap pertama dilepas supaya roket lebih ringan. Inilah alasan roket dibuat bertingkat.",
+  3.45, 2.6, g => { g.add(new THREE.Mesh(new THREE.CylinderGeometry(0.62, 0.7, 0.4, 40), bahan(0x2B2F36, 0.7))); });
+tambahBagian("Tahap Kedua",
+  "Tahap kedua menyala setelah pemisahan. Mesinnya lebih kecil karena roket sudah ringan dan udara sudah tipis. Tahap ini mendorong muatan sampai kecepatan orbit, sekitar 28.000 km per jam.",
+  4.35, 3.4, g => { const t = silinder(0.62, 1.4, 0xEEF2F6); g.add(t); const p = silinder(0.625, 0.1, 0xD9442B); p.position.y = 0.55; g.add(p); });
+tambahBagian("Fairing dan Satelit",
+  "Fairing (ujung roket) melindungi satelit dari gesekan udara. Setelah keluar dari atmosfer, fairing dibuka dan satelit dilepas ke orbit.",
+  5.55, 4.6, g => {
+    const kerucut = new THREE.Mesh(new THREE.ConeGeometry(0.62, 1.6, 40), bahan(0xF4F6F8)); kerucut.position.y = 0.5; g.add(kerucut);
+    const satelit = new THREE.Mesh(new THREE.BoxGeometry(0.4, 0.4, 0.4), bahan(0xF2B705, 0.6)); satelit.position.y = 0.2; g.add(satelit);
+    const panel = new THREE.Mesh(new THREE.BoxGeometry(1.5, 0.02, 0.3), bahan(0x1E4FD8, 0.5)); panel.position.y = 0.2; g.add(panel);
+  });
+
+// Api mesin: kerucut kuning yang berkedip (hanya tampil saat diluncurkan atau bagian mesin dipilih)
+const api = new THREE.Mesh(new THREE.ConeGeometry(0.45, 1.8, 24, 1, true), new THREE.MeshBasicMaterial({ color: 0xFFB020, transparent: true, opacity: 0.85, blending: THREE.AdditiveBlending, depthWrite: false }));
+api.rotation.x = Math.PI; api.position.y = -1.3; api.visible = false; roket.add(api);
+
+// LANGKAH 6. Explode: setiap bagian bergeser ke atas sejauh nilai "geser" x persen slider
+let explodeTarget = 0, explodeSekarang = 0;
+const slider = document.getElementById("explode");
+slider.addEventListener("input", () => { explodeTarget = slider.value / 100; aturSampai = jam.elapsedTime + 1.5; document.getElementById("explodeNilai").textContent = slider.value + "%"; });
+
+// LANGKAH 7. Klik bagian: raycaster mencari mesh yang terkena klik mouse
+const raycaster = new THREE.Raycaster(), mouse = new THREE.Vector2();
+let terpilih = -1, luncur = false, waktuLuncur = 0;
+const targetKamera = new THREE.Vector3(0, 2.6, 0);
+let jarakTarget = 11, aturSampai = 0; // kamera diatur otomatis sebentar setelah ada perubahan, lalu bebas lagi
+const $ = id => document.getElementById(id);
+const ui = { no: $("infoNo"), judul: $("infoJudul"), isi: $("infoIsi"), next: $("tNext") };
+const tPutar = $("tPutar"), tLuncur = $("tLuncur");
+function pilih(i) {
+  terpilih = i;
+  bagian.forEach((b, k) => b.grup.traverse(o => { if (o.isMesh) { // bagian lain dibuat transparan
+    o.material.opacity = (i < 0 || k === i) ? 1 : 0.15;
+    o.material.emissive = new THREE.Color(k === i ? 0x0A3A24 : 0x000000);
+  } }));
+  if (i < 0) {
+    ui.no.textContent = "LANGKAH 0 DARI " + bagian.length; ui.judul.textContent = "Roket Dua Tahap";
+    ui.isi.textContent = "Klik salah satu bagian roket, atau tekan Mulai untuk belajar berurutan."; ui.next.textContent = "Mulai";
+    jarakTarget = 11; aturSampai = jam.elapsedTime + 1.5; controls.autoRotate = tPutar.classList.contains("aktif");
+  } else {
+    const b = bagian[i];
+    ui.no.textContent = "LANGKAH " + (i + 1) + " DARI " + bagian.length; ui.judul.textContent = b.judul; ui.isi.textContent = b.isi;
+    ui.next.textContent = i === bagian.length - 1 ? "Selesai" : "Berikutnya";
+    jarakTarget = 5; aturSampai = jam.elapsedTime + 1.5; controls.autoRotate = false; // efek magnifier: kamera mendekat
+  }
+  api.visible = luncur || i === 0;
+}
+$("tNext").onclick = () => pilih(terpilih + 1 < bagian.length ? terpilih + 1 : -1);
+$("tPrev").onclick = () => pilih(Math.max(-1, terpilih - 1));
+$("tKembali").onclick = () => pilih(-1);
+tPutar.onclick = () => { tPutar.classList.toggle("aktif"); controls.autoRotate = terpilih < 0 ? tPutar.classList.contains("aktif") : false; };
+tLuncur.onclick = () => { luncur = !luncur; waktuLuncur = 0; tLuncur.classList.toggle("aktif", luncur); tLuncur.textContent = luncur ? "Hentikan" : "Luncurkan"; api.visible = luncur || terpilih === 0; };
+
+// Bedakan klik dan seret: kalau mouse bergeser lebih dari 5 piksel, itu memutar 3D, bukan klik
+let awal = null;
+renderer.domElement.addEventListener("pointerdown", e => { awal = [e.clientX, e.clientY]; });
+renderer.domElement.addEventListener("pointerup", e => {
+  if (!awal || Math.hypot(e.clientX - awal[0], e.clientY - awal[1]) > 5) return;
+  mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(mouse, camera);
+  const kena = raycaster.intersectObjects(roket.children, true).find(h => h.object.userData.bagian !== undefined);
+  pilih(kena ? kena.object.userData.bagian : -1); // klik area kosong: kembali ke tampilan awal
+});
+renderer.domElement.addEventListener("pointermove", e => {
+  mouse.set(e.clientX / innerWidth * 2 - 1, -(e.clientY / innerHeight) * 2 + 1);
+  raycaster.setFromCamera(mouse, camera);
+  renderer.domElement.style.cursor = raycaster.intersectObjects(roket.children, true).some(h => h.object.userData.bagian !== undefined) ? "pointer" : "grab";
+});
+
+// LANGKAH 8. Animation loop: dijalankan sekitar 60 kali per detik
+const jam = new THREE.Clock();
+function animasi() {
+  const dt = jam.getDelta(), t = jam.elapsedTime;
+  explodeSekarang += (explodeTarget - explodeSekarang) * 0.08; // lerp: bergerak halus menuju target
+  bagian.forEach(b => { b.grup.position.y = b.y + b.geser * explodeSekarang; });
+  if (luncur) { waktuLuncur += dt; roket.position.y = Math.min(3, waktuLuncur * waktuLuncur * 0.6); roket.position.x = Math.sin(t * 40) * 0.01; }
+  else roket.position.y += (0 - roket.position.y) * 0.08;
+  api.scale.set(1, 0.85 + Math.random() * 0.3, 1);
+  // Titik pandang: tengah roket (ikut melebar saat explode) atau bagian yang dipilih
+  if (terpilih < 0) targetKamera.set(0, 2.6 + 2.4 * explodeSekarang, 0);
+  else { const b = bagian[terpilih]; targetKamera.set(0, b.y + b.geser * explodeSekarang, 0); }
+  const tujuan = targetKamera.clone(); tujuan.y += roket.position.y;
+  controls.target.lerp(tujuan, 0.06);
+  if (t < aturSampai) { // geser kamera maju atau mundur ke jarak yang pas
+    const jarak = terpilih < 0 ? jarakTarget + 7 * explodeSekarang : jarakTarget;
+    const arah = camera.position.clone().sub(controls.target);
+    arah.setLength(arah.length() + (jarak - arah.length()) * 0.06);
+    camera.position.copy(controls.target).add(arah);
+  }
+  controls.update(); renderer.render(scene, camera);
+  requestAnimationFrame(animasi);
+}
+animasi();
+addEventListener("resize", () => { camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); renderer.setSize(innerWidth, innerHeight); });
+</script>
+</body>
+</html>

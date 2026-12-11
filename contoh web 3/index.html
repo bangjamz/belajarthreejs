@@ -1,0 +1,507 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AYO KULIAH INFORMATIKA — Universitas Insan Mahardika (15s Motion Reel)</title>
+  <style>
+    /* Crisp local font loading: served via render.mjs /fonts/ + OS local() fallback */
+    @font-face {
+      font-family: "Gotham Ultra";
+      src: url("/fonts/Gotham-Ultra.otf") format("opentype"), local("Gotham Ultra"), local("Gotham-Ultra");
+      font-weight: 900;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Gotham Black";
+      src: url("/fonts/Gotham-Black.otf") format("opentype"), local("Gotham Black"), local("Gotham-Black");
+      font-weight: 900;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Gotham Bold";
+      src: url("/fonts/Gotham-Bold.otf") format("opentype"), local("Gotham Bold"), local("Gotham-Bold");
+      font-weight: 700;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "GothamCond Ultra";
+      src: url("/fonts/GothamCond-Ultra.otf") format("opentype"), local("GothamCond Ultra"), local("GothamCond-Ultra");
+      font-weight: 900;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Syne Mono";
+      src: url("/fonts/SyneMono-Regular.ttf") format("truetype"), local("Syne Mono"), local("SyneMono-Regular");
+      font-weight: 400;
+      font-display: block;
+    }
+    @font-face {
+      font-family: "Barlow Black";
+      src: url("/fonts/Barlow-Black.ttf") format("truetype"), local("Barlow Black");
+      font-weight: 900;
+      font-display: block;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      background: #040508;
+      color: #F4F1EA;
+      font-family: "Gotham Bold", -apple-system, BlinkMacSystemFont, sans-serif;
+      overflow: hidden;
+    }
+
+    /* Headless Render Mode: zero chrome, raw 1920x1080 canvas */
+    body.render-mode {
+      display: block;
+      background: #000;
+    }
+    body.render-mode .studio-shell { display: contents; }
+    body.render-mode .topbar,
+    body.render-mode .controls,
+    body.render-mode .play-overlay { display: none !important; }
+    body.render-mode .stage-wrap {
+      width: 1920px;
+      height: 1080px;
+      padding: 0;
+      box-shadow: none;
+      border: none;
+    }
+    body.render-mode canvas {
+      width: 1920px !important;
+      height: 1080px !important;
+      border-radius: 0 !important;
+    }
+
+    /* Interactive Cinema Showcase Shell */
+    .studio-shell {
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: space-between;
+      padding: 16px 24px 20px;
+      background:
+        radial-gradient(circle at 20% 20%, rgba(30, 75, 255, 0.14), transparent 45%),
+        radial-gradient(circle at 80% 80%, rgba(255, 184, 48, 0.10), transparent 45%),
+        #040508;
+    }
+
+    .topbar {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-family: "Syne Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.12em;
+      color: rgba(244, 241, 234, 0.65);
+    }
+    .topbar .badge {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      color: #00F0D4;
+    }
+    .topbar .dot {
+      width: 7px;
+      height: 7px;
+      border-radius: 50%;
+      background: #00F0D4;
+      box-shadow: 0 0 10px #00F0D4;
+    }
+
+    .stage-wrap {
+      position: relative;
+      width: min(92vw, calc((100vh - 150px) * 16 / 9));
+      aspect-ratio: 16 / 9;
+      border-radius: 10px;
+      overflow: hidden;
+      border: 1px solid rgba(244, 241, 234, 0.12);
+      box-shadow: 0 30px 90px rgba(0, 0, 0, 0.8), 0 0 0 1px rgba(0, 240, 212, 0.08);
+      background: #000;
+    }
+    #stage {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .play-overlay {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 16px;
+      background: rgba(4, 5, 8, 0.45);
+      backdrop-filter: blur(4px);
+      cursor: pointer;
+      transition: opacity 0.25s ease;
+    }
+    .play-overlay.hidden {
+      opacity: 0;
+      pointer-events: none;
+    }
+    .play-circle {
+      width: 82px;
+      height: 82px;
+      border-radius: 50%;
+      background: #1E4BFF;
+      border: 2px solid rgba(0, 240, 212, 0.75);
+      display: grid;
+      place-items: center;
+      box-shadow: 0 0 40px rgba(30, 75, 255, 0.6);
+      transition: transform 0.2s ease, background 0.2s ease;
+    }
+    .play-overlay:hover .play-circle {
+      transform: scale(1.08);
+      background: #2C5BFF;
+    }
+    .play-triangle {
+      width: 0;
+      height: 0;
+      margin-left: 6px;
+      border-top: 15px solid transparent;
+      border-bottom: 15px solid transparent;
+      border-left: 25px solid #F4F1EA;
+    }
+    .play-label {
+      font-family: "Syne Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.18em;
+      color: #F4F1EA;
+      text-transform: uppercase;
+    }
+
+    .controls {
+      width: 100%;
+      max-width: 1280px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    .scrubber-wrap {
+      position: relative;
+      height: 28px;
+      display: flex;
+      align-items: center;
+      cursor: pointer;
+    }
+    .scrubber-track {
+      width: 100%;
+      height: 5px;
+      border-radius: 3px;
+      background: rgba(244, 241, 234, 0.14);
+      position: relative;
+      overflow: hidden;
+    }
+    .scrubber-fill {
+      height: 100%;
+      width: 0%;
+      background: linear-gradient(90deg, #1E4BFF, #00F0D4 65%, #FFB830);
+    }
+    .rew-zone {
+      position: absolute;
+      left: 61.67%;
+      width: 5%;
+      top: 0;
+      bottom: 0;
+      background: rgba(255, 59, 48, 0.65);
+    }
+    .markers {
+      display: flex;
+      justify-content: space-between;
+      font-family: "Syne Mono", monospace;
+      font-size: 10px;
+      letter-spacing: 0.1em;
+      color: rgba(244, 241, 234, 0.45);
+      user-select: none;
+    }
+    .markers span { cursor: pointer; transition: color 0.15s; }
+    .markers span:hover { color: #00F0D4; }
+    .markers .rew-tag { color: #FF5B52; }
+
+    .btn-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .btn-group {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    button {
+      background: rgba(244, 241, 234, 0.08);
+      color: #F4F1EA;
+      border: 1px solid rgba(244, 241, 234, 0.16);
+      border-radius: 6px;
+      padding: 7px 14px;
+      font-family: "Syne Mono", monospace;
+      font-size: 12px;
+      letter-spacing: 0.08em;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover {
+      background: rgba(30, 75, 255, 0.35);
+      border-color: rgba(0, 240, 212, 0.5);
+    }
+    .timecode {
+      font-family: "Syne Mono", monospace;
+      font-size: 13px;
+      letter-spacing: 0.12em;
+      color: #00F0D4;
+    }
+  </style>
+</head>
+<body>
+  <div class="studio-shell">
+    <div class="topbar">
+      <div class="badge"><span class="dot"></span> 100% CODE-DRAWN MOTION REEL // 1920×1080 @ 30FPS</div>
+      <div>AYO KULIAH INFORMATIKA — UNIVERSITAS INSAN MAHARDIKA</div>
+    </div>
+
+    <div class="stage-wrap">
+      <canvas id="stage" width="1920" height="1080"></canvas>
+      <div id="playOverlay" class="play-overlay">
+        <div class="play-circle"><div class="play-triangle"></div></div>
+        <div class="play-label">Click or Press Space to Play (15.0s + Sound)</div>
+      </div>
+    </div>
+
+    <div class="controls">
+      <div class="scrubber-wrap" id="scrubber">
+        <div class="scrubber-track">
+          <div class="rew-zone" title="Optical Prism Rewind Moment (9.25s - 10.00s)"></div>
+          <div class="scrubber-fill" id="scrubFill"></div>
+        </div>
+      </div>
+      <div class="markers">
+        <span data-t="0.50">00.5 AYO</span>
+        <span data-t="1.75">01.7 KULIAH</span>
+        <span data-t="3.25">03.2 INFORMATIKA</span>
+        <span data-t="4.65">04.6 3D CORE</span>
+        <span data-t="6.50">06.5 DI</span>
+        <span data-t="7.25">07.2 UNIMA</span>
+        <span data-t="9.25" class="rew-tag">09.2 ◄◄ REW</span>
+        <span data-t="10.00">10.0 MONOLITH</span>
+      </div>
+      <div class="btn-row">
+        <div class="btn-group">
+          <button id="btnPlay">▶ PLAY</button>
+          <button id="btnRestart">↺ RESTART</button>
+          <button id="btnPrev">‹ -1F</button>
+          <button id="btnNext">+1F ›</button>
+          <button id="btnMute">🔊 AUDIO</button>
+        </div>
+        <div class="timecode" id="tcDisplay">00:00:00 / 00:15:00  [F000/450]</div>
+      </div>
+    </div>
+  </div>
+
+  <audio id="audioTrack" src="audio.wav" preload="auto"></audio>
+  <script src="motion-engine.js"></script>
+  <script>
+    (async function () {
+      const params = new URLSearchParams(window.location.search);
+      const isRenderMode = params.get('render') === '1';
+      const canvas = document.getElementById('stage');
+      const cfg = window.MOTION_CONFIG;
+
+      if (isRenderMode) {
+        document.body.classList.add('render-mode');
+      }
+
+      // Explicitly load all @font-face families so first frame has 100% crisp typography
+      try {
+        await Promise.all([
+          document.fonts.load('900 120px "Gotham Ultra"'),
+          document.fonts.load('900 120px "Gotham Black"'),
+          document.fonts.load('700 60px "Gotham Bold"'),
+          document.fonts.load('900 120px "GothamCond Ultra"'),
+          document.fonts.load('400 24px "Syne Mono"'),
+        ]);
+        await document.fonts.ready;
+      } catch (e) {
+        console.warn('Font preload note:', e);
+      }
+
+      const engine = new window.MotionEngine(canvas, { highQuality: isRenderMode });
+      window.__engine = engine;
+      window.__ready = true;
+
+      // ==================== HEADLESS FRAME-ACCURATE RENDER STREAMER ====================
+      if (isRenderMode) {
+        // Keyframe timestamps we also capture as PNGs for visual Creative Director inspection
+        const previewFrames = new Set([
+          8, 22, 38, 66, 86, 108, 126, 152, 184, 202, 224, 244, 264, 286, 294, 316, 366, 425
+        ]);
+        const ctx = canvas.getContext('2d');
+
+        async function runRenderExport() {
+          for (let f = 0; f < cfg.TOTAL_FRAMES; f++) {
+            engine.renderFrame(f);
+            const raw = ctx.getImageData(0, 0, cfg.W, cfg.H).data;
+            const res = await fetch(`/frame/${f}`, {
+              method: 'POST',
+              headers: { 'Content-Type': 'application/octet-stream' },
+              body: raw.buffer,
+            });
+            if (!res.ok) throw new Error(`Frame ${f} upload failed: ${res.status}`);
+
+            if (previewFrames.has(f)) {
+              const blob = await new Promise((resolve) => canvas.toBlob(resolve, 'image/png'));
+              await fetch(`/preview/${String(f).padStart(3, '0')}`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'image/png' },
+                body: blob,
+              });
+            }
+          }
+          await fetch('/done', { method: 'POST' });
+        }
+
+        runRenderExport().catch((err) => {
+          console.error(err);
+          fetch('/error', { method: 'POST', body: String(err) });
+        });
+        return;
+      }
+
+      // ==================== INTERACTIVE BROWSER SHOWCASE PLAYER ====================
+      const audio = document.getElementById('audioTrack');
+      const overlay = document.getElementById('playOverlay');
+      const btnPlay = document.getElementById('btnPlay');
+      const btnRestart = document.getElementById('btnRestart');
+      const btnPrev = document.getElementById('btnPrev');
+      const btnNext = document.getElementById('btnNext');
+      const btnMute = document.getElementById('btnMute');
+      const scrubber = document.getElementById('scrubber');
+      const scrubFill = document.getElementById('scrubFill');
+      const tcDisplay = document.getElementById('tcDisplay');
+
+      let playing = false;
+      let curT = 10.6; // Poster preview frame on initial open (shows the Hero Lockup cleanly!)
+      let startWall = 0;
+      let startOffset = 0;
+      let audioReady = false;
+      let hasStartedOnce = false;
+
+      audio.addEventListener('canplaythrough', () => { audioReady = true; });
+      audio.addEventListener('error', () => { audioReady = false; });
+
+      function updateUI(t) {
+        const tc = Math.max(0, Math.min(cfg.DURATION, t));
+        const sec = Math.floor(tc);
+        const frm = Math.min(29, Math.floor((tc - sec) * cfg.FPS));
+        const totalF = Math.min(cfg.TOTAL_FRAMES - 1, Math.round(tc * cfg.FPS));
+        scrubFill.style.width = `${(tc / cfg.DURATION) * 100}%`;
+        tcDisplay.textContent =
+          `00:${String(sec).padStart(2, '0')}:${String(frm).padStart(2, '0')} / 00:15:00  [F${String(totalF).padStart(3, '0')}/450]`;
+      }
+
+      function renderCurrent(t) {
+        curT = Math.max(0, Math.min(cfg.DURATION, t));
+        engine.renderAtTime(curT);
+        updateUI(curT);
+      }
+
+      function play(fromT = null) {
+        if (fromT !== null) curT = fromT;
+        else if (!hasStartedOnce || curT >= cfg.DURATION - 0.05) curT = 0;
+        hasStartedOnce = true;
+        playing = true;
+        overlay.classList.add('hidden');
+        btnPlay.textContent = '⏸ PAUSE';
+        startWall = performance.now();
+        startOffset = curT;
+        if (audioReady || audio.readyState >= 2) {
+          audio.currentTime = curT;
+          audio.play().catch(() => {});
+        }
+        requestAnimationFrame(tick);
+      }
+
+      function pause() {
+        playing = false;
+        btnPlay.textContent = '▶ PLAY';
+        audio.pause();
+      }
+
+      function tick(now) {
+        if (!playing) return;
+        let t;
+        if (!audio.paused && !audio.ended && audio.currentTime > 0) {
+          t = audio.currentTime;
+        } else {
+          t = startOffset + (now - startWall) / 1000;
+        }
+        if (t >= cfg.DURATION) {
+          renderCurrent(cfg.DURATION);
+          pause();
+          overlay.classList.remove('hidden');
+          return;
+        }
+        renderCurrent(t);
+        requestAnimationFrame(tick);
+      }
+
+      overlay.addEventListener('click', () => play(0));
+      btnPlay.addEventListener('click', () => (playing ? pause() : play()));
+      btnRestart.addEventListener('click', () => play(0));
+      btnPrev.addEventListener('click', () => {
+        pause();
+        overlay.classList.add('hidden');
+        renderCurrent(curT - 1 / cfg.FPS);
+      });
+      btnNext.addEventListener('click', () => {
+        pause();
+        overlay.classList.add('hidden');
+        renderCurrent(curT + 1 / cfg.FPS);
+      });
+      btnMute.addEventListener('click', () => {
+        audio.muted = !audio.muted;
+        btnMute.textContent = audio.muted ? '🔇 MUTED' : '🔊 AUDIO';
+      });
+
+      scrubber.addEventListener('click', (e) => {
+        const rect = scrubber.getBoundingClientRect();
+        const frac = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+        const target = frac * cfg.DURATION;
+        hasStartedOnce = true;
+        overlay.classList.add('hidden');
+        if (playing) play(target);
+        else renderCurrent(target);
+      });
+
+      document.querySelectorAll('.markers span').forEach((el) => {
+        el.addEventListener('click', () => {
+          const t = parseFloat(el.dataset.t);
+          hasStartedOnce = true;
+          overlay.classList.add('hidden');
+          if (playing) play(t);
+          else renderCurrent(t);
+        });
+      });
+
+      window.addEventListener('keydown', (e) => {
+        if (e.code === 'Space') { e.preventDefault(); playing ? pause() : play(); }
+        else if (e.key === 'r' || e.key === 'R') { play(0); }
+        else if (e.key === 'm' || e.key === 'M') { btnMute.click(); }
+        else if (e.key === 'ArrowLeft') { btnPrev.click(); }
+        else if (e.key === 'ArrowRight') { btnNext.click(); }
+      });
+
+      // Initial crisp hero frame preview
+      renderCurrent(curT);
+    })();
+  </script>
+</body>
+</html>

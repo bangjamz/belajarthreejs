@@ -1,0 +1,987 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Belajar Three.js | Showcase Interaktif dan Bahan Ajar Mahasiswa</title>
+  <meta name="description" content="Galeri showcase interaktif dan bahan belajar Three.js, WebGL shader, serta scroll storytelling oleh Dr. Indra Surya Permana, Prodi S1 Informatika UIM Cirebon." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@600;700;800&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script type="importmap">
+    {
+      "imports": {
+        "three": "./contoh%20web%206/vendor/three.module.min.js"
+      }
+    }
+  </script>
+  <style>
+    :root {
+      --font-display: 'Bricolage Grotesque', system-ui, -apple-system, sans-serif;
+      --font-body: 'Plus Jakarta Sans', system-ui, -apple-system, sans-serif;
+
+      --bg-page: #f6f8fb;
+      --bg-surface: #ffffff;
+      --bg-surface-muted: #f2f2f2;
+      --bg-control: #e8eef4;
+      --ink-primary: #111d26;
+      --ink-secondary: #435461;
+      --accent: #1466a8;
+      --accent-hover: #0e4e82;
+      --border-subtle: rgba(17, 29, 38, 0.11);
+      --border-strong: rgba(17, 29, 38, 0.22);
+
+      /* Strict 3-size body scale below Hero H1 and navbar wordmark */
+      --text-heading: clamp(1.65rem, 2.8vw, 2.35rem);
+      --text-body: 1.0625rem;
+      --text-sm: 0.9375rem;
+
+      --radius-card: 18px;
+      --radius-control: 10px;
+      --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    *,
+    *::before,
+    *::after {
+      box-sizing: border-box;
+    }
+
+    html {
+      scroll-behavior: smooth;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+      font-family: var(--font-body);
+      -webkit-font-smoothing: antialiased;
+      text-rendering: optimizeLegibility;
+    }
+
+    body {
+      margin: 0;
+      min-height: 100dvh;
+      overflow-x: hidden;
+      background-color: var(--bg-page);
+      color: var(--ink-primary);
+    }
+
+    /* Single-Line Borderless Top Header (gains clean separation on scroll) */
+    .site-header {
+      position: fixed;
+      top: 0;
+      left: 0;
+      right: 0;
+      z-index: 20;
+      padding: 1.15rem clamp(1.25rem, 5vw, 4rem);
+      transition: background-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+    }
+
+    .site-header.is-scrolled {
+      background-color: rgba(246, 248, 251, 0.92);
+      backdrop-filter: blur(12px);
+      box-shadow: 0 1px 0 var(--border-subtle);
+    }
+
+    .site-header__inner {
+      max-width: 76rem;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1.5rem;
+    }
+
+    .brand {
+      font-family: var(--font-display);
+      font-size: clamp(1.25rem, 1.8vw, 1.5rem);
+      font-weight: 800;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .site-nav {
+      display: flex;
+      align-items: center;
+      gap: clamp(1rem, 2.4vw, 2rem);
+    }
+
+    .site-nav a {
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-secondary);
+      text-decoration: none;
+      white-space: nowrap;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .site-nav a:hover,
+    .site-nav a:focus-visible {
+      color: var(--accent);
+    }
+
+    /* Full-Bleed Opening Hero Bleeding to y = 0 with Subtle Live Three.js 3D Backdrop */
+    .hero {
+      position: relative;
+      padding: clamp(6.5rem, 12dvh, 8.5rem) clamp(1.25rem, 5vw, 4rem) clamp(3.5rem, 7dvh, 5.5rem);
+      background: radial-gradient(circle at 50% 0%, #dcebf7 0%, #edf4fa 48%, var(--bg-page) 100%);
+      overflow: hidden;
+    }
+
+    .hero-canvas {
+      position: absolute;
+      inset: 0;
+      width: 100%;
+      height: 100%;
+      display: block;
+      pointer-events: none;
+      opacity: 0.72;
+    }
+
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      max-width: 76rem;
+      margin: 0 auto;
+      text-align: center;
+    }
+
+    .hero h1 {
+      margin: 0 auto 1.15rem;
+      max-width: 18ch;
+      font-family: var(--font-display);
+      font-size: clamp(2.85rem, 6.6vw, 5.9rem);
+      font-weight: 800;
+      line-height: 0.96;
+      letter-spacing: -0.04em;
+      color: var(--ink-primary);
+    }
+
+    .hero-copy {
+      margin: 0 auto 1.85rem;
+      max-width: 48ch;
+      font-size: var(--text-body);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .btn-primary {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.88rem 1.65rem;
+      border-radius: var(--radius-control);
+      background-color: var(--accent);
+      color: #ffffff;
+      border: 1px solid var(--accent);
+      font-family: var(--font-body);
+      font-size: var(--text-sm);
+      font-weight: 600;
+      text-decoration: none;
+      transition: background-color 180ms var(--ease-out), border-color 180ms var(--ease-out), transform 180ms var(--ease-out);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--accent-hover);
+      border-color: var(--accent-hover);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:focus-visible,
+    .card-link:focus-visible,
+    .table-link:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+
+    /* Wide Featured Interactive Stage Preview Below Hero Headline */
+    .featured-stage {
+      position: relative;
+      z-index: 2;
+      max-width: 68rem;
+      margin: clamp(2.5rem, 5dvh, 3.75rem) auto 0;
+      border-radius: 22px;
+      overflow: hidden;
+      background-color: #16486e;
+      box-shadow: 0 24px 64px rgba(17, 29, 38, 0.14);
+      display: grid;
+      grid-template-columns: minmax(0, 1.35fr) minmax(0, 1fr);
+      align-items: stretch;
+      text-align: left;
+    }
+
+    .featured-stage__media {
+      position: relative;
+      min-height: 280px;
+      background-color: #1b6ca0;
+      overflow: hidden;
+    }
+
+    .featured-stage__media img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: 62% 50%;
+      display: block;
+      transition: transform 420ms var(--ease-out);
+    }
+
+    .featured-stage:hover .featured-stage__media img {
+      transform: scale(1.03);
+    }
+
+    .featured-stage__body {
+      padding: clamp(1.75rem, 3.5vw, 2.75rem);
+      background-color: var(--bg-surface);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      gap: 0.9rem;
+    }
+
+    .featured-stage__body h2 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+      color: var(--ink-primary);
+    }
+
+    .featured-stage__body p {
+      margin: 0;
+      font-size: var(--text-body);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    .featured-stage__meta {
+      margin: 0;
+      font-size: var(--text-sm);
+      color: var(--ink-secondary);
+    }
+
+    /* Main Content Sections */
+    .section {
+      max-width: 76rem;
+      margin: 0 auto;
+      padding: clamp(3.5rem, 7dvh, 5.5rem) clamp(1.25rem, 5vw, 4rem) 0;
+    }
+
+    .section-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: flex-end;
+      justify-content: space-between;
+      gap: 1.5rem 2rem;
+      margin-bottom: clamp(2rem, 4dvh, 2.75rem);
+    }
+
+    .section-head__copy {
+      max-width: 40rem;
+    }
+
+    .section-head h2 {
+      margin: 0 0 0.65rem;
+      font-family: var(--font-display);
+      font-size: var(--text-heading);
+      font-weight: 800;
+      line-height: 1.08;
+      letter-spacing: -0.03em;
+    }
+
+    .section-head p {
+      margin: 0;
+      font-size: var(--text-body);
+      line-height: 1.6;
+      color: var(--ink-secondary);
+    }
+
+    /* Connected Segmented Filter Control (non-button selection control) */
+    .segmented-filter {
+      display: inline-grid;
+      grid-auto-flow: column;
+      grid-auto-columns: 1fr;
+      gap: 0.25rem;
+      padding: 0.3rem;
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-control);
+      background-color: var(--bg-control);
+      margin: 0;
+    }
+
+    .segmented-filter label {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 0.55rem 0.95rem;
+      border-radius: 7px;
+      font-size: var(--text-sm);
+      font-weight: 600;
+      color: var(--ink-secondary);
+      cursor: pointer;
+      white-space: nowrap;
+      transition: background-color 160ms var(--ease-out), color 160ms var(--ease-out);
+    }
+
+    .segmented-filter input {
+      position: absolute;
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    .segmented-filter label:has(input:checked) {
+      background-color: var(--bg-surface);
+      color: var(--ink-primary);
+      box-shadow: 0 1px 4px rgba(17, 29, 38, 0.1);
+    }
+
+    .segmented-filter label:has(input:focus-visible) {
+      outline: 2px solid var(--accent);
+      outline-offset: 2px;
+    }
+
+    /* Showcase Grid */
+    .module-grid {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 1.5rem;
+    }
+
+    .module-card {
+      display: flex;
+      flex-direction: column;
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow: hidden;
+      transition: transform 200ms var(--ease-out), border-color 200ms var(--ease-out);
+    }
+
+    .module-card:hover {
+      transform: translateY(-3px);
+      border-color: var(--border-strong);
+    }
+
+    .module-card[hidden] {
+      display: none;
+    }
+
+    .module-card__visual {
+      aspect-ratio: 16 / 10;
+      background-color: #e9f0f6;
+      overflow: hidden;
+      display: grid;
+      place-items: center;
+    }
+
+    .module-card__visual img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .module-card__visual svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .module-card__body {
+      padding: 1.35rem 1.45rem 1.5rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.65rem;
+    }
+
+    .module-card__body h3 {
+      margin: 0;
+      font-family: var(--font-display);
+      font-size: var(--text-body);
+      font-weight: 800;
+      line-height: 1.25;
+      color: var(--ink-primary);
+    }
+
+    .module-card__body p {
+      margin: 0;
+      font-size: var(--text-sm);
+      line-height: 1.58;
+      color: var(--ink-secondary);
+      flex: 1;
+    }
+
+    .module-card__foot {
+      margin-top: 0.75rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 0.65rem;
+    }
+
+    .card-link {
+      font-size: var(--text-sm);
+      font-weight: 700;
+      color: var(--accent);
+      text-decoration: none;
+      transition: color 160ms var(--ease-out);
+    }
+
+    .card-link:hover {
+      color: var(--accent-hover);
+      text-decoration: underline;
+    }
+
+    .card-sublinks {
+      display: flex;
+      gap: 0.85rem;
+      font-size: var(--text-sm);
+    }
+
+    .card-sublinks a {
+      color: var(--ink-secondary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .card-sublinks a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    /* Case-Based Learning Table with Neutral Gray Header (#F2F2F2) */
+    .table-wrap {
+      background-color: var(--bg-surface);
+      border: 1px solid var(--border-subtle);
+      border-radius: var(--radius-card);
+      overflow-x: auto;
+    }
+
+    .study-table {
+      width: 100%;
+      border-collapse: collapse;
+      text-align: left;
+      font-size: var(--text-sm);
+    }
+
+    .study-table thead th {
+      background-color: var(--bg-surface-muted);
+      color: var(--ink-primary);
+      font-weight: 700;
+      padding: 1rem 1.25rem;
+      white-space: nowrap;
+    }
+
+    .study-table tbody td {
+      padding: 0.95rem 1.25rem;
+      color: var(--ink-secondary);
+      vertical-align: top;
+      border-top: 1px solid var(--border-subtle);
+    }
+
+    .study-table tbody td:first-child {
+      color: var(--ink-primary);
+      font-weight: 600;
+    }
+
+    .table-link {
+      color: var(--accent);
+      font-weight: 600;
+      text-decoration: none;
+      white-space: nowrap;
+    }
+
+    .table-link:hover {
+      text-decoration: underline;
+    }
+
+    .study-cta-row {
+      margin-top: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 1.25rem;
+    }
+
+    /* Footer */
+    .site-footer {
+      max-width: 76rem;
+      margin: clamp(4rem, 8dvh, 6rem) auto 0;
+      padding: 2rem clamp(1.25rem, 5vw, 4rem) 3.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem 2rem;
+      font-size: var(--text-sm);
+      color: var(--ink-secondary);
+    }
+
+    .site-footer strong {
+      color: var(--ink-primary);
+      font-weight: 700;
+    }
+
+    .footer-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1.25rem;
+    }
+
+    .footer-links a {
+      color: var(--ink-secondary);
+      font-weight: 600;
+      text-decoration: none;
+    }
+
+    .footer-links a:hover {
+      color: var(--accent);
+      text-decoration: underline;
+    }
+
+    @media (max-width: 980px) {
+      .featured-stage {
+        grid-template-columns: 1fr;
+      }
+
+      .featured-stage__media {
+        aspect-ratio: 16 / 9;
+        min-height: 0;
+      }
+
+      .module-grid {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 680px) {
+      .module-grid {
+        grid-template-columns: 1fr;
+      }
+
+      .segmented-filter {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        grid-auto-flow: row;
+        width: 100%;
+      }
+    }
+
+    @media (max-width: 520px) {
+      .site-header {
+        padding: 1rem 1rem;
+      }
+
+      .site-header__inner {
+        gap: 0.6rem;
+      }
+
+      .brand {
+        font-size: 1.08rem;
+      }
+
+      .site-nav {
+        gap: 0.72rem;
+      }
+
+      .site-nav a {
+        font-size: 0.85rem;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      html {
+        scroll-behavior: auto;
+      }
+
+      .featured-stage__media img,
+      .module-card,
+      .btn-primary {
+        transition: none;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="site-header" id="site-header">
+    <div class="site-header__inner">
+      <a class="brand" href="#top">Belajar Three.js</a>
+      <nav class="site-nav" aria-label="Navigasi utama">
+        <a href="#modul">Modul</a>
+        <a href="#studi-kasus">Studi Kasus</a>
+        <a href="https://github.com/bangjamz/belajarthreejs" target="_blank" rel="noopener">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <section class="hero" id="top">
+    <canvas class="hero-canvas" id="hero-canvas" aria-hidden="true"></canvas>
+    <div class="hero-content">
+      <h1>Eksplorasi Web 3D Interaktif</h1>
+      <p class="hero-copy">
+        Showcase proyek dan bahan praktikum Three.js, WebGL shader, serta scroll storytelling untuk mahasiswa S1 Informatika UIM Cirebon.
+      </p>
+      <a class="btn-primary" href="./contoh%20web%206/">Buka Proyek Unggulan</a>
+
+      <div class="featured-stage">
+        <div class="featured-stage__media">
+          <img
+            src="./contoh%20web%206/assets/keyframes-v2/06-finale-end.png"
+            alt="Tampilan sajian akhir Warung Jus BangJamz dengan efek embun segar"
+            width="1920"
+            height="1080"
+          />
+        </div>
+        <div class="featured-stage__body">
+          <h2>Warung Jus BangJamz</h2>
+          <p>
+            Website storytelling berbasis scroll yang memadukan 600 frame fisika cairan Google Flow, YIQ Hue Rotation Shader, GPU sharpening, dan pembatasan kecepatan scroll.
+          </p>
+          <p class="featured-stage__meta">
+            Buka langsung untuk mencoba transisi belah buah, tuang susu, cipratan, hingga Finale Close-Up.
+          </p>
+          <div>
+            <a class="card-link" href="./contoh%20web%206/">Jelajahi tampilan penuh -></a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <main>
+    <section class="section" id="modul" aria-labelledby="judul-modul">
+      <div class="section-head">
+        <div class="section-head__copy">
+          <h2 id="judul-modul">Enam Modul Praktikum Siap Dibuka Penuh</h2>
+          <p>Pilih topik yang ingin dipelajari, lalu buka halaman demonya secara penuh untuk mengamati interaksi kamera, shader, dan struktur kodenya.</p>
+        </div>
+        <fieldset class="segmented-filter" aria-label="Saring modul berdasarkan topik">
+          <label><input type="radio" name="modul-filter" value="all" checked />Semua</label>
+          <label><input type="radio" name="modul-filter" value="3d" />Model 3D</label>
+          <label><input type="radio" name="modul-filter" value="scroll" />Scroll</label>
+          <label><input type="radio" name="modul-filter" value="motion" />Motion</label>
+        </fieldset>
+      </div>
+
+      <div class="module-grid" id="module-grid">
+        <article class="module-card" data-cat="3d">
+          <div class="module-card__visual" aria-hidden="true">
+            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="480" height="300" fill="#132230" />
+              <g stroke="#5eb2e6" stroke-width="1.5" fill="none" opacity="0.55">
+                <polygon points="240,56 362,118 240,180 118,118" />
+                <polygon points="240,94 362,156 240,218 118,156" />
+                <polygon points="240,132 362,194 240,256 118,194" />
+              </g>
+              <circle cx="318" cy="112" r="7" fill="#ffffff" />
+              <circle cx="176" cy="182" r="7" fill="#5eb2e6" />
+              <line x1="240" y1="56" x2="240" y2="256" stroke="#ffffff" stroke-opacity="0.28" stroke-dasharray="4 5" />
+            </svg>
+          </div>
+          <div class="module-card__body">
+            <h3>JAMZ 3D Exploded Showcase</h3>
+            <p>Visualisasi perangkat keras terurai (JamzBook Pro dan JamzPhone X) dengan rotasi orbit 360 derajat, pin callout 3D-ke-2D, dan kaca pembesar komponen.</p>
+            <div class="module-card__foot">
+              <a class="card-link" href="./contoh%20web%201/jamz-3d-standalone.html">Buka halaman penuh -></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="module-card" data-cat="3d">
+          <div class="module-card__visual" aria-hidden="true">
+            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="480" height="300" fill="#172a3a" />
+              <circle cx="240" cy="150" r="92" fill="none" stroke="#8ad2ff" stroke-width="2" opacity="0.7" />
+              <circle cx="240" cy="150" r="56" fill="none" stroke="#ffffff" stroke-width="1.5" opacity="0.5" />
+              <circle cx="240" cy="150" r="18" fill="#5eb2e6" />
+              <g stroke="#dceeff" stroke-width="2.2" opacity="0.8">
+                <line x1="240" y1="62" x2="240" y2="128" />
+                <line x1="240" y1="172" x2="240" y2="238" />
+                <line x1="152" y1="150" x2="218" y2="150" />
+                <line x1="262" y1="150" x2="328" y2="150" />
+                <line x1="178" y1="88" x2="224" y2="134" />
+                <line x1="256" y1="166" x2="302" y2="212" />
+                <line x1="302" y1="88" x2="256" y2="134" />
+                <line x1="224" y1="166" x2="178" y2="212" />
+              </g>
+            </svg>
+          </div>
+          <div class="module-card__body">
+            <h3>TF-90X High-Bypass Turbofan</h3>
+            <p>Penjelas mesin jet turbofan 3D interaktif yang menampilkan susunan bilah turbin, aliran udara, dan kontrol inspeksi untuk pembelajaran teknik.</p>
+            <div class="module-card__foot">
+              <a class="card-link" href="./contoh%20web%202/">Buka halaman penuh -></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="module-card" data-cat="motion">
+          <div class="module-card__visual" aria-hidden="true">
+            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="480" height="300" fill="#18344c" />
+              <rect x="64" y="54" width="220" height="192" rx="14" fill="#234d70" stroke="#7ec5f2" stroke-opacity="0.5" />
+              <rect x="308" y="44" width="108" height="212" rx="14" fill="#1e415e" stroke="#ffffff" stroke-opacity="0.45" />
+              <polygon points="160,124 202,150 160,176" fill="#ffffff" />
+              <line x1="330" y1="198" x2="394" y2="198" stroke="#7ec5f2" stroke-width="4" stroke-linecap="round" />
+              <line x1="330" y1="214" x2="376" y2="214" stroke="#ffffff" stroke-opacity="0.55" stroke-width="3" stroke-linecap="round" />
+            </svg>
+          </div>
+          <div class="module-card__body">
+            <h3>Motion Reel Kampus UIM</h3>
+            <p>Mesin animasi web dengan sinkronisasi audio dan tiga varian rasio (16:9 YouTube serta 9:16 Reels) untuk media promosi program studi.</p>
+            <div class="module-card__foot">
+              <a class="card-link" href="./contoh%20web%203/">Buka utama -></a>
+              <div class="card-sublinks">
+                <a href="./contoh%20web%203/v2/">V2</a>
+                <a href="./contoh%20web%203/manajemen-ritel/">Ritel</a>
+              </div>
+            </div>
+          </div>
+        </article>
+
+        <article class="module-card" data-cat="3d">
+          <div class="module-card__visual" aria-hidden="true">
+            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="480" height="300" fill="#0f1b28" />
+              <path d="M240 52 C266 86 276 132 276 184 L204 184 C204 132 214 86 240 52 Z" fill="#e8f2fb" />
+              <circle cx="240" cy="126" r="16" fill="#1466a8" />
+              <polygon points="204,158 172,202 204,192" fill="#d94545" />
+              <polygon points="276,158 308,202 276,192" fill="#d94545" />
+              <path d="M222 192 Q240 248 258 192 Z" fill="#f59e0b" />
+            </svg>
+          </div>
+          <div class="module-card__body">
+            <h3>Roket 3D: Cara Kerja Roket</h3>
+            <p>Latihan fondasi Three.js dalam satu berkas HTML: merangkai scene, geometri primitif, kamera, pencahayaan, dan animasi edukatif ringan.</p>
+            <div class="module-card__foot">
+              <a class="card-link" href="./contoh%20web%204%20roket%20belajar/">Buka halaman penuh -></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="module-card" data-cat="scroll">
+          <div class="module-card__visual" aria-hidden="true">
+            <svg viewBox="0 0 480 300" xmlns="http://www.w3.org/2000/svg">
+              <rect width="480" height="300" fill="#fef3dc" />
+              <circle cx="170" cy="150" r="64" fill="#f59e0b" opacity="0.88" />
+              <circle cx="292" cy="150" r="56" fill="#e11d48" opacity="0.85" />
+              <rect x="218" y="64" width="44" height="172" rx="22" fill="none" stroke="#15222a" stroke-width="2.5" opacity="0.45" />
+              <circle cx="240" cy="112" r="8" fill="#15222a" />
+            </svg>
+          </div>
+          <div class="module-card__body">
+            <h3>Jus Segar Bu Darmi (Scroll v2)</h3>
+            <p>Pengantar teknik scroll-driven animation sederhana untuk memahami pemetaan posisi gulir ke perubahan elemen visual dan narasi.</p>
+            <div class="module-card__foot">
+              <a class="card-link" href="./contoh%20web%205%20jus%20scroll/">Buka halaman penuh -></a>
+            </div>
+          </div>
+        </article>
+
+        <article class="module-card" data-cat="scroll">
+          <div class="module-card__visual">
+            <img
+              src="./contoh%20web%206/assets/keyframes-v2/01-hero-start.png"
+              alt="Tampilan makro stroberi dan jeruk Warung Jus BangJamz"
+              width="1920"
+              height="1080"
+            />
+          </div>
+          <div class="module-card__body">
+            <h3>Warung Jus BangJamz (Nano Flow 3D)</h3>
+            <p>Produksi penuh 6 beat scroll: 600 frame WebP, YIQ Hue Rotation Shader bebas artefak, GPU sharpening, Scroll Velocity Clamping, dan katalog menu 7 varian.</p>
+            <div class="module-card__foot">
+              <a class="card-link" href="./contoh%20web%206/">Buka halaman penuh -></a>
+              <div class="card-sublinks">
+                <a href="https://github.com/bangjamz/belajarthreejs/blob/main/contoh%20web%206/docs/studi-kasus-iterasi-dan-troubleshooting.md" target="_blank" rel="noopener">Panduan</a>
+              </div>
+            </div>
+          </div>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="studi-kasus" aria-labelledby="judul-studi-kasus">
+      <div class="section-head">
+        <div class="section-head__copy">
+          <h2 id="judul-studi-kasus">Studi Kasus Iterasi: Gagal vs Berhasil</h2>
+          <p>Mahasiswa dapat mengunduh dan mengamati langsung video percobaan gagal, penyebab teknisnya, hingga hasil akhir yang mulus di Google Drive.</p>
+        </div>
+      </div>
+
+      <div class="table-wrap">
+        <table class="study-table">
+          <thead>
+            <tr>
+              <th>Arsip Percobaan</th>
+              <th>Status</th>
+              <th>Pelajaran Teknis untuk Mahasiswa</th>
+              <th>Tautan Google Drive</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>clips 1v1.mp4</td>
+              <td>Gagal (Uji Coba)</td>
+              <td>Jumlah potongan buah berlipat ganda karena jarak Start-End terlalu jauh tanpa larangan objek tambahan di prompt.</td>
+              <td><a class="table-link" href="https://drive.google.com/file/d/1CQOi-8YGcz5ji5l6ZAiS6W_UKavBrK93/view" target="_blank" rel="noopener">Buka video</a></td>
+            </tr>
+            <tr>
+              <td>clips 1v2.mp4</td>
+              <td>Gagal (Uji Coba)</td>
+              <td>Muncul efek potongan slide di 1 detik terakhir akibat perbedaan skala buah yang ekstrem antara frame awal dan akhir.</td>
+              <td><a class="table-link" href="https://drive.google.com/file/d/1wYCBgjV6WXRfK5awhFaoGFUIqdBFknUE/view" target="_blank" rel="noopener">Buka video</a></td>
+            </tr>
+            <tr>
+              <td>clips 3.mp4</td>
+              <td>Gagal (Hard-Cut)</td>
+              <td>Berubah seperti slide PowerPoint karena warna latar Start Frame dan End Frame berbeda.</td>
+              <td><a class="table-link" href="https://drive.google.com/file/d/1_5sUHTmsxPkWN4Y6OmDQRyyo2eci2YG5/view" target="_blank" rel="noopener">Buka video</a></td>
+            </tr>
+            <tr>
+              <td>Gambar v1 (Flow)</td>
+              <td>Tidak Konsisten</td>
+              <td>Bentuk gelas berubah antar keyframe (polos menjadi berulir) saat tidak dikunci dengan posisi pixel-locked.</td>
+              <td><a class="table-link" href="https://drive.google.com/drive/folders/1EkSrCP8f9Tmp_kKjBLS9ouW3rLf9YSAj" target="_blank" rel="noopener">Buka folder</a></td>
+            </tr>
+            <tr>
+              <td>6 Keyframe v2</td>
+              <td>Berhasil</td>
+              <td>Enam keyframe 1920x1080 dengan warna biru studio seragam dan posisi gelas terkunci agar transisi Flow mengalir.</td>
+              <td><a class="table-link" href="https://drive.google.com/drive/folders/1AqS4RC-aaP676iO5kOvZ5ilXgP6G_e-x" target="_blank" rel="noopener">Buka folder</a></td>
+            </tr>
+            <tr>
+              <td>5 Video Raw Final</td>
+              <td>Berhasil</td>
+              <td>Lima video 5 detik Omni 1.2 Flash yang mulus berantai, lalu diekstrak ke 600 frame WebP dan diwarnai lewat YIQ Shader.</td>
+              <td><a class="table-link" href="https://drive.google.com/drive/folders/1Xwli7PTEw7CAnvhnOqGi3OIGl3WV3qCz" target="_blank" rel="noopener">Buka folder</a></td>
+            </tr>
+            <tr>
+              <td>Aset Mentah PNG 4K</td>
+              <td>Arsip Produksi</td>
+              <td>Backup gambar mentah 4K resolusi penuh hasil tahap awal sebelum optimasi ke WebP.</td>
+              <td><a class="table-link" href="https://drive.google.com/drive/folders/10xk4QWnE8qB43csAx78Y2-ib2WhTqpQ-" target="_blank" rel="noopener">Buka folder</a></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="study-cta-row">
+        <a class="btn-primary" href="https://github.com/bangjamz/belajarthreejs/blob/main/contoh%20web%206/docs/studi-kasus-iterasi-dan-troubleshooting.md" target="_blank" rel="noopener">Baca Catatan Studi Kasus Lengkap</a>
+        <a class="card-link" href="https://drive.google.com/drive/folders/1DXkNJ2a97w_uSypjZOxbDMjUhyco2IoN" target="_blank" rel="noopener">Buka seluruh arsip di Google Drive -></a>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div>
+      <strong>Dr. Indra Surya Permana, S.Sos., M.M., M.Kom.</strong> Prodi S1 Informatika, Universitas Insan Mahardika Cirebon.
+    </div>
+    <div class="footer-links">
+      <a href="https://github.com/bangjamz/belajarthreejs" target="_blank" rel="noopener">GitHub</a>
+      <a href="https://drive.google.com/drive/folders/1DXkNJ2a97w_uSypjZOxbDMjUhyco2IoN" target="_blank" rel="noopener">Google Drive</a>
+      <a href="#top">Kembali ke atas</a>
+    </div>
+  </footer>
+
+  <script type="module">
+    import * as THREE from 'three';
+
+    // 1. Header separation on scroll
+    const header = document.getElementById('site-header');
+    const syncHeader = () => {
+      if (header) header.classList.toggle('is-scrolled', window.scrollY > 24);
+    };
+    window.addEventListener('scroll', syncHeader, { passive: true });
+    syncHeader();
+
+    // 2. Segmented filter for showcase modules
+    const radios = document.querySelectorAll('input[name="modul-filter"]');
+    const cards = document.querySelectorAll('.module-card');
+    radios.forEach((radio) => {
+      radio.addEventListener('change', () => {
+        const val = radio.value;
+        cards.forEach((card) => {
+          card.hidden = val !== 'all' && card.dataset.cat !== val;
+        });
+      });
+    });
+
+    // 3. Lightweight Ambient Three.js Geometric Wireframe Backdrop in Hero
+    const canvas = document.getElementById('hero-canvas');
+    const reducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+
+    if (canvas) {
+      try {
+        const renderer = new THREE.WebGLRenderer({ canvas, alpha: true, antialias: true });
+        renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+        const scene = new THREE.Scene();
+        const camera = new THREE.PerspectiveCamera(42, 1, 0.1, 100);
+        camera.position.set(0, 0, 8.5);
+
+        const group = new THREE.Group();
+        scene.add(group);
+
+        const geoA = new THREE.IcosahedronGeometry(2.6, 1);
+        const wireA = new THREE.LineSegments(
+          new THREE.WireframeGeometry(geoA),
+          new THREE.LineBasicMaterial({ color: 0x1466a8, transparent: true, opacity: 0.16 })
+        );
+        wireA.position.set(-4.2, 0.6, -1.5);
+        group.add(wireA);
+
+        const geoB = new THREE.TorusKnotGeometry(1.7, 0.42, 72, 12);
+        const wireB = new THREE.LineSegments(
+          new THREE.WireframeGeometry(geoB),
+          new THREE.LineBasicMaterial({ color: 0x1466a8, transparent: true, opacity: 0.14 })
+        );
+        wireB.position.set(4.5, 0.2, -2.0);
+        group.add(wireB);
+
+        const resize = () => {
+          const rect = canvas.getBoundingClientRect();
+          const w = Math.max(1, rect.width);
+          const h = Math.max(1, rect.height);
+          camera.aspect = w / h;
+          camera.updateProjectionMatrix();
+          renderer.setSize(w, h, false);
+        };
+        resize();
+        window.addEventListener('resize', resize, { passive: true });
+
+        let px = 0;
+        let py = 0;
+        if (!reducedMotion) {
+          window.addEventListener('pointermove', (e) => {
+            px = (e.clientX / Math.max(1, window.innerWidth) - 0.5) * 0.4;
+            py = (e.clientY / Math.max(1, window.innerHeight) - 0.5) * 0.25;
+          }, { passive: true });
+        }
+
+        const renderFrame = (t) => {
+          if (!reducedMotion) {
+            wireA.rotation.x = t * 0.00018;
+            wireA.rotation.y = t * 0.00024;
+            wireB.rotation.x = -t * 0.00015;
+            wireB.rotation.y = -t * 0.00021;
+            group.position.x += (px - group.position.x) * 0.05;
+            group.position.y += (-py - group.position.y) * 0.05;
+          }
+          renderer.render(scene, camera);
+          if (!reducedMotion) requestAnimationFrame(renderFrame);
+        };
+
+        renderFrame(0);
+      } catch (err) {
+        canvas.style.display = 'none';
+      }
+    }
+  </script>
+</body>
+</html>
