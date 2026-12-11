@@ -67,7 +67,7 @@ if (IS_SCREENSHOT && loaderEl) {
 // Interactive Menu Cards & Native Order Dialog
 // ============================================================================
 
-function setupInteractiveUI() {
+function setupInteractiveUI(onJumpToTop) {
   const orderModal = document.getElementById('order-modal');
   const brandHome = document.getElementById('brand-home');
   const backToTop = document.getElementById('back-to-top');
@@ -76,7 +76,16 @@ function setupInteractiveUI() {
     if (!link) return;
     link.addEventListener('click', (e) => {
       e.preventDefault();
-      window.scrollTo({ top: 0, behavior: REDUCED_MOTION ? 'auto' : 'smooth' });
+      const root = document.documentElement;
+      const prevBehavior = root.style.scrollBehavior;
+      root.style.scrollBehavior = 'auto';
+      window.scrollTo({ top: 0, left: 0, behavior: 'instant' });
+      document.documentElement.scrollTop = 0;
+      document.body.scrollTop = 0;
+      if (typeof onJumpToTop === 'function') onJumpToTop();
+      requestAnimationFrame(() => {
+        root.style.scrollBehavior = prevBehavior;
+      });
     });
   });
 
@@ -233,6 +242,8 @@ function createFlowStageMaterial() {
       uSharpness: { value: 0.54 },
       uHeroMode: { value: 1.0 },
       uPocketStrength: { value: 1.0 },
+      uPortraitFit: { value: 0.0 },
+      uPortraitScale: { value: 1.0 },
       uHueShift: { value: 0.0 },
       uSatBoost: { value: 1.06 },
       uBrightBoost: { value: 1.14 },
@@ -251,6 +262,8 @@ function createFlowStageMaterial() {
       uniform float uSharpness;
       uniform float uHeroMode;
       uniform float uPocketStrength;
+      uniform float uPortraitFit;
+      uniform float uPortraitScale;
       uniform float uHueShift;
       uniform float uSatBoost;
       uniform float uBrightBoost;
@@ -274,13 +287,20 @@ function createFlowStageMaterial() {
       }
 
       void main() {
-        vec3 c = texture2D(uMap, vUv).rgb;
+        // On portrait mobile Hero, fit full 16:9 fruit pair flush at bottom while extending seamless sky upward
+        vec2 fitUv = vec2(
+          (vUv.x - 0.5) * uPortraitScale + 0.5,
+          vUv.y * uPortraitScale
+        );
+        vec2 sampleUv = clamp(mix(vUv, fitUv, uPortraitFit), vec2(0.002), vec2(0.998));
+
+        vec3 c = texture2D(uMap, sampleUv).rgb;
 
         // 5-tap GPU Contrast-Adaptive Sharpening (Unsharp Mask) for crisp fruit & glass detail
-        vec3 n = texture2D(uMap, vUv + vec2(0.0, uTexelSize.y)).rgb;
-        vec3 s = texture2D(uMap, vUv - vec2(0.0, uTexelSize.y)).rgb;
-        vec3 e = texture2D(uMap, vUv + vec2(uTexelSize.x, 0.0)).rgb;
-        vec3 w = texture2D(uMap, vUv - vec2(uTexelSize.x, 0.0)).rgb;
+        vec3 n = texture2D(uMap, clamp(sampleUv + vec2(0.0, uTexelSize.y), vec2(0.002), vec2(0.998))).rgb;
+        vec3 s = texture2D(uMap, clamp(sampleUv - vec2(0.0, uTexelSize.y), vec2(0.002), vec2(0.998))).rgb;
+        vec3 e = texture2D(uMap, clamp(sampleUv + vec2(uTexelSize.x, 0.0), vec2(0.002), vec2(0.998))).rgb;
+        vec3 w = texture2D(uMap, clamp(sampleUv - vec2(uTexelSize.x, 0.0), vec2(0.002), vec2(0.998))).rgb;
         vec3 avg = 0.25 * (n + s + e + w);
         vec3 detail = clamp(c - avg, -0.14, 0.14);
         vec3 col = clamp(c + detail * uSharpness, 0.0, 1.0);
@@ -369,6 +389,7 @@ class NanoFlowStage {
     this.textures = new Map();       // frameIdx -> THREE.Texture
     this.loading = new Map();        // frameIdx -> Promise
     this.activeFrameIdx = -1;
+    this.lastValidTexture = null;
 
     this.pointerTarget = { x: 0, y: 0 };
     this.pointerCurrent = { x: 0, y: 0 };
@@ -435,9 +456,9 @@ class NanoFlowStage {
   manageWindow(centerIdx) {
     if (IS_SCREENSHOT) return;
 
-    const prefetchAhead = 34;
-    const prefetchBehind = 14;
-    const disposeDist = 115;
+    const prefetchAhead = 45;
+    const prefetchBehind = 18;
+    const disposeDist = 180;
 
     // Warm-load nearby frames smoothly (prioritizing forward scroll direction)
     const lo = Math.max(0, centerIdx - prefetchBehind);
@@ -449,9 +470,9 @@ class NanoFlowStage {
       if (!this.textures.has(i) && !this.loading.has(i)) this.loadFrame(i);
     }
 
-    // Dispose far-offscreen GPU textures to keep mobile VRAM safe
+    // Dispose far-offscreen GPU textures to keep mobile VRAM safe (keep key beat anchors pinned)
     for (const [idx, tex] of this.textures.entries()) {
-      if (idx === 0 || idx === TOTAL_FRAMES - 1) continue; // Keep 1080p Hero & Finale frames pinned
+      if (idx === 0 || idx === TOTAL_FRAMES - 1 || idx % 119 === 0) continue;
       if (Math.abs(idx - centerIdx) > disposeDist) {
         tex.dispose();
         this.textures.delete(idx);
@@ -461,11 +482,12 @@ class NanoFlowStage {
 
   getNearestLoadedTexture(targetIdx) {
     if (this.textures.has(targetIdx)) return this.textures.get(targetIdx);
-    for (let d = 1; d < 40; d++) {
+    for (let d = 1; d <= 60; d++) {
       if (targetIdx - d >= 0 && this.textures.has(targetIdx - d)) return this.textures.get(targetIdx - d);
       if (targetIdx + d < TOTAL_FRAMES && this.textures.has(targetIdx + d)) return this.textures.get(targetIdx + d);
     }
-    return this.textures.get(0) || null;
+    // Never flash back to frame 0 mid-scroll over slower networks: hold current visible frame until loaded!
+    return this.lastValidTexture || this.textures.get(0) || null;
   }
 
   resize() {
@@ -493,12 +515,15 @@ class NanoFlowStage {
     const frameIdx = this.progressToFrameIndex(p);
     this.manageWindow(frameIdx);
     const tex = this.getNearestLoadedTexture(frameIdx);
-    if (tex && this.videoMat.uniforms.uMap.value !== tex) {
-      this.videoMat.uniforms.uMap.value = tex;
-      const tw = tex.image?.naturalWidth || tex.image?.width || 1280;
-      const th = tex.image?.naturalHeight || tex.image?.height || 720;
-      this.videoMat.uniforms.uTexelSize.value.set(1 / tw, 1 / th);
-      this.activeFrameIdx = frameIdx;
+    if (tex) {
+      this.lastValidTexture = tex;
+      if (this.videoMat.uniforms.uMap.value !== tex) {
+        this.videoMat.uniforms.uMap.value = tex;
+        const tw = tex.image?.naturalWidth || tex.image?.width || 1280;
+        const th = tex.image?.naturalHeight || tex.image?.height || 720;
+        this.videoMat.uniforms.uTexelSize.value.set(1 / tw, 1 / th);
+        this.activeFrameIdx = frameIdx;
+      }
     }
 
     // 2. Finale Hero Close-Up progress (p = 0.89 .. 0.985)
@@ -533,13 +558,21 @@ class NanoFlowStage {
     // center (x=50%) during Finale Hero Close-Up while zooming in to emphasize refreshment!
     let panX = -px * 0.16 - closeUpT * coverW * 0.152;
     let panY = py * 0.09 + closeUpT * coverH * 0.062;
+    let portraitFit = 0;
+    let portraitScale = 1;
     if (isPortrait) {
       const maxPanX = Math.max(0, (coverW - visW) * 0.48);
       const glassCenterBias = smoothstep(0.22, 0.36, p);
       panX = -glassCenterBias * Math.min(maxPanX, coverW * 0.14);
       panY = -smoothstep(0.15, 0.32, p) * 0.38 + closeUpT * coverH * 0.05;
+
+      // Fit both whole strawberry and orange cleanly side-by-side at Hero on portrait mobile
+      portraitFit = 1 - smoothstep(0.08, 0.26, p);
+      portraitScale = clamp((coverW / Math.max(0.01, visW)) * 0.70, 1.0, 2.72);
     }
 
+    this.videoMat.uniforms.uPortraitFit.value = portraitFit;
+    this.videoMat.uniforms.uPortraitScale.value = portraitScale;
     this.videoMesh.scale.set(coverH, coverH, 1);
     this.videoMesh.position.set(panX, panY, 0);
 
@@ -615,6 +648,13 @@ class NanoFlowStage {
   render() {
     this.renderer.render(this.scene, this.camera);
   }
+
+  jumpToTop() {
+    this.scrollTarget = 0;
+    this.scrollCurrent = 0;
+    this.applyState(0);
+    this.render();
+  }
 }
 
 // ============================================================================
@@ -622,9 +662,11 @@ class NanoFlowStage {
 // ============================================================================
 
 async function boot() {
-  setupInteractiveUI();
+  let stage = null;
+  setupInteractiveUI(() => {
+    if (stage) stage.jumpToTop();
+  });
 
-  let stage;
   try {
     stage = new NanoFlowStage();
   } catch (err) {
@@ -678,7 +720,10 @@ async function boot() {
     return;
   }
 
-  // Gently warm-load Beat 1 frames right after initial render
+  // Gently warm-load Beat 1 frames + 5 clip anchor frames right after initial render
+  for (const anchor of [119, 238, 357, 476, TOTAL_FRAMES - 1]) {
+    stage.loadFrame(anchor);
+  }
   for (let i = 1; i <= 36; i++) {
     stage.loadFrame(i);
   }

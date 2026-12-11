@@ -877,15 +877,15 @@ body {
   }
 
   .hero-sandwich {
-    padding-top: 15dvh;
+    padding-top: 25dvh;
   }
 
   .cover-title {
-    font-size: clamp(2.45rem, 11.5vw, 3.8rem);
+    font-size: clamp(2.55rem, 11.8vw, 3.9rem);
   }
 
   .beat-copy--hero {
-    top: 6dvh;
+    top: 14dvh;
     width: 88vw;
   }
 
